@@ -123,6 +123,11 @@ export default function Dashboard() {
             path: "/my-quizzes"
         },
         {
+            name: "Quiz Analytics",
+            icon: BarChart3,
+            path: "/quiz-analytics"
+        },
+        {
             name: "Analytics",
             icon: BarChart3,
             path: "/analytics"

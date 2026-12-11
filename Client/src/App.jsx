@@ -22,6 +22,7 @@ import MyStudyPlans from "./pages/MyStudyPlans";
 import QuizGenerator from "./pages/QuizGenerator";
 import QuizAttempt from "./pages/QuizAttempt";
 import MyQuizzes from "./pages/MyQuizzes";
+import QuizAnalytics from "./pages/QuizAnalytics";
 
 function App() {
     
@@ -84,6 +85,14 @@ const getFirebaseToken = async () => {
                     element={
                         <ProtectedRoute>
                             <MyQuizzes />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/quiz-analytics"
+                    element={
+                        <ProtectedRoute>
+                            <QuizAnalytics />
                         </ProtectedRoute>
                     }
                 />

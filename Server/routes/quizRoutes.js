@@ -9,6 +9,8 @@ import {
 } from "../controllers/quizController.js";
 
 import protect from "../middleware/authMiddleware.js";
+import { getQuizAnalytics } from "../controllers/quizAnalyticsController.js";
+import { getQuizAIInsights } from "../controllers/quizAnalyticsController.js";
 
 const router = express.Router();
 
@@ -20,7 +22,9 @@ router.post("/generate", generateQuiz);
 
 // Get all quizzes of logged-in user
 router.get("/", getMyQuizzes);
-
+// Get quiz analytics
+router.get("/analytics", getQuizAnalytics);
+router.get("/ai-insights", getQuizAIInsights);
 router.get("/:id", getQuizById);
 
 // Submit quiz and calculate score
