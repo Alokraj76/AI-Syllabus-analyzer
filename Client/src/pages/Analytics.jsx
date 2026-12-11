@@ -22,7 +22,7 @@ const Analytics = () => {
                 const token = await user.getIdToken();
 
                 const response = await fetch(
-                    "http://localhost:5000/api/study-plans/analytics",
+                    "http://ai-syllabus-analyzer.onrender.com/api/study-plans/analytics",
                     {
                         headers: {
                             Authorization: `Bearer ${token}`

@@ -25,7 +25,7 @@ const MySyllabi = () => {
             const token = await user.getIdToken();
 
             const response = await fetch(
-                "http://localhost:5000/api/syllabi",
+                "http://ai-syllabus-analyzer.onrender.com/api/syllabi",
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -63,7 +63,7 @@ const MySyllabi = () => {
             const token = await auth.currentUser.getIdToken();
 
             const response = await fetch(
-                `http://localhost:5000/api/syllabi/${id}`,
+                `http://ai-syllabus-analyzer.onrender.com/api/syllabi/${id}`,
                 {
                     method: "DELETE",
                     headers: {

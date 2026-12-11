@@ -83,7 +83,7 @@ const handleSubmit = async () => {
         formData.append("title", file?.name || "My Syllabus");
 
         const response = await fetch(
-            "http://localhost:5000/api/syllabi",
+            "http://ai-syllabus-analyzer.onrender.com/api/syllabi",
             {
                 method: "POST",
                 headers: {
