@@ -20,7 +20,7 @@ export const AuthProvider = ({ children }) => {
     // Refresh MongoDB profile
     const refreshProfile = useCallback(async () => {
         try {
-            const response = await api.get("/users/me");
+            const response = await api.get("/api/users/me");
 
             setProfile(response.data.user);
 
