@@ -18,6 +18,7 @@ import StudyPlanDetails from "./pages/StudyPlanDetails";
 import Analytics from "./pages/Analytics";
 import { auth } from "./services/firebase";
 import ProtectedRoute from "./components/ProtectedRoute";
+import MyStudyPlans from "./pages/MyStudyPlans";
 
 function App() {
     
@@ -50,6 +51,14 @@ const getFirebaseToken = async () => {
                 <Route
                     path="/register"
                     element={<Register />}
+                />
+                <Route
+                    path="/my-study-plans"
+                    element={
+                        <ProtectedRoute>
+                            <MyStudyPlans />
+                        </ProtectedRoute>
+                    }
                 />
 
                 {/* Dashboard */}

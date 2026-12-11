@@ -106,6 +106,11 @@ export default function Dashboard() {
             path: "/study-planner"
         },
         {
+            name: "My Study Plans",
+            icon: CalendarDays,
+            path: "/my-study-plans"
+        },
+        {
             name: "Analytics",
             icon: BarChart3,
             path: "/analytics"
