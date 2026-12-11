@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../services/firebase";
 import { CalendarDays, BookOpen, Clock, ArrowRight } from "lucide-react";
-
+import { CalendarDays, BookOpen, Clock, ArrowRight, Trash2 } from "lucide-react";
 const API_URL = "https://ai-syllabus-analyzer.onrender.com/api/study-plans";
 
 export default function MyStudyPlans() {
@@ -47,7 +47,38 @@ export default function MyStudyPlans() {
 
         fetchPlans();
     }, []);
+    const handleDelete = async (planId) => {
+    const confirmed = window.confirm(
+        "Are you sure you want to delete this study plan? This action cannot be undone."
+    );
 
+    if (!confirmed) return;
+
+    try {
+        const user = auth.currentUser;
+        const token = await user.getIdToken();
+
+        const response = await fetch(`${API_URL}/${planId}`, {
+            method: "DELETE",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Failed to delete study plan.");
+        }
+
+        setPlans((previousPlans) =>
+            previousPlans.filter((plan) => plan._id !== planId)
+        );
+
+    } catch (error) {
+        setError(error.message);
+    }
+};
     return (
         <div className="min-h-screen bg-slate-950 text-white p-6 md:p-10">
             <div className="max-w-6xl mx-auto">
@@ -141,15 +172,27 @@ export default function MyStudyPlans() {
                                         </p>
                                     </div>
 
-                                    <button
-                                        onClick={() =>
-                                            navigate(`/study-planner/${plan._id}`)
-                                        }
-                                        className="w-full mt-5 bg-blue-600 hover:bg-blue-700 p-3 rounded-lg flex items-center justify-center gap-2"
-                                    >
-                                        Open Study Plan
-                                        <ArrowRight size={18} />
-                                    </button>
+                                    <div className="flex gap-3 mt-5">
+
+                                        <button
+                                            onClick={() =>
+                                                navigate(`/study-planner/${plan._id}`)
+                                            }
+                                            className="flex-1 bg-blue-600 hover:bg-blue-700 p-3 rounded-lg flex items-center justify-center gap-2"
+                                        >
+                                            Open Plan
+                                            <ArrowRight size={18} />
+                                        </button>
+                                        
+                                        <button
+                                            onClick={() => handleDelete(plan._id)}
+                                            className="bg-red-600/10 text-red-400 hover:bg-red-600 hover:text-white px-4 rounded-lg transition"
+                                            title="Delete Study Plan"
+                                        >
+                                            <Trash2 size={20} />
+                                        </button>
+
+                                    </div>
                                 </div>
                             );
                         })}
