@@ -45,7 +45,7 @@ export const AuthProvider = ({ children }) => {
                 if (firebaseUser) {
                     try {
                         const response = await api.post(
-                            "/users/sync",
+                            "/api/users/sync",
                             {
                                 name: firebaseUser.displayName || "Student",
                                 photoURL: firebaseUser.photoURL || ""
