@@ -9,7 +9,8 @@ import {
     getStudyPlanById,
     addStudyTask,
     updateTaskStatus,
-    getStudyPlanAnalytics
+    getStudyPlanAnalytics,
+    deleteStudyPlan
 } from "../controllers/studyPlanController.js";
 
 const router = express.Router();
@@ -25,5 +26,7 @@ router.get("/:id", protect, getStudyPlanById);
 router.post("/:id/tasks", protect, addStudyTask);
 
 router.patch("/:id/tasks/:taskId", protect, updateTaskStatus);
+
+router.delete("/:id", protect, deleteStudyPlan);
 
 export default router;

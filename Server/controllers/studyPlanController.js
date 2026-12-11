@@ -388,3 +388,42 @@ export const getStudyPlanAnalytics = async (req, res) => {
         });
     }
 };
+
+// Delete a study plan
+export const deleteStudyPlan = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid study plan ID."
+            });
+        }
+
+        const deletedPlan = await StudyPlan.findOneAndDelete({
+            _id: id,
+            userId: req.user.uid
+        });
+
+        if (!deletedPlan) {
+            return res.status(404).json({
+                success: false,
+                message: "Study plan not found."
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Study plan deleted successfully!"
+        });
+
+    } catch (error) {
+        console.error("Delete study plan error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Failed to delete study plan."
+        });
+    }
+};
