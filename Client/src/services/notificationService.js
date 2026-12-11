@@ -1,7 +1,7 @@
 
 import { auth } from "./firebase";
 
-const API_URL = "http://localhost:5000/api/notifications";
+const API_URL = "http://ai-syllabus-analyzer.onrender.com/api/notifications";
 
 // Convert VAPID public key to Uint8Array
 function urlBase64ToUint8Array(base64String) {

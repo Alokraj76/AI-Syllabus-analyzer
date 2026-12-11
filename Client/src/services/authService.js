@@ -67,7 +67,7 @@ export const updateUserProfile = async (name) => {
 
     // Synchronize updated profile with MongoDB
     const response = await fetch(
-        "http://localhost:5000/api/users/sync",
+        "http://ai-syllabus-analyzer.onrender.com/api/users/sync",
         {
             method: "POST",
             headers: {
