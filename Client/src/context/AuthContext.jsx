@@ -17,7 +17,7 @@ import api from "../services/api";
 
 const AuthContext = createContext();
 
-const SESSION_DURATION = 3 * 60 * 60 * 1000; // 3 hours
+const SESSION_DURATION = 60 * 1000; // 3 hours
 const SESSION_STORAGE_KEY = "syllabusai_session";
 
 export const AuthProvider = ({ children }) => {
