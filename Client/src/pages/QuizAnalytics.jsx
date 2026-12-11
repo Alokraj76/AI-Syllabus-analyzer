@@ -45,7 +45,6 @@ const QuizAnalytics = () => {
                 }
 
                 setAnalytics(data.analytics);
-
             } catch (err) {
                 setError(err.message);
             } finally {
@@ -90,7 +89,6 @@ const QuizAnalytics = () => {
 
             setInsights(data.insights);
             setAiMessage(data.message || "");
-
         } catch (err) {
             setError(err.message);
         } finally {
@@ -100,22 +98,28 @@ const QuizAnalytics = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
-                Loading quiz analytics...
+            <div className="min-h-screen ambient-background flex flex-col items-center justify-center text-white">
+                <div className="w-12 h-12 border-4 border-emerald-400/20 border-t-emerald-400 rounded-full animate-spin mb-5" />
+                <p className="text-emerald-300 font-medium animate-pulse">
+                    Analyzing your learning performance...
+                </p>
             </div>
         );
     }
 
     if (error && !analytics) {
         return (
-            <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-6">
-                <p className="text-red-400 mb-5">{error}</p>
-                <button
-                    onClick={() => navigate("/dashboard")}
-                    className="bg-indigo-600 px-6 py-3 rounded-xl"
-                >
-                    Back to Dashboard
-                </button>
+            <div className="min-h-screen ambient-background text-white flex flex-col items-center justify-center p-6">
+                <div className="glass-panel rounded-2xl p-8 text-center max-w-md w-full">
+                    <div className="text-4xl mb-4">⚠️</div>
+                    <p className="text-red-300 mb-6">{error}</p>
+                    <button
+                        onClick={() => navigate("/dashboard")}
+                        className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-6 py-3 rounded-xl"
+                    >
+                        Back to Dashboard
+                    </button>
+                </div>
             </div>
         );
     }
@@ -126,72 +130,106 @@ const QuizAnalytics = () => {
         {
             title: "Total Quizzes",
             value: analytics?.totalQuizzes ?? 0,
-            description: "Generated quizzes"
+            description: "Generated quizzes",
+            icon: "📚"
         },
         {
             title: "Attempted Quizzes",
             value: analytics?.attemptedQuizzes ?? 0,
-            description: "Completed attempts"
+            description: "Completed attempts",
+            icon: "✓"
         },
         {
             title: "Average Score",
             value: `${analytics?.averageScore ?? 0}%`,
-            description: "Average quiz performance"
+            description: "Average quiz performance",
+            icon: "🎯"
         },
         {
             title: "Correct Answers",
             value: analytics?.totalCorrectAnswers ?? 0,
-            description: `Out of ${analytics?.totalQuestions ?? 0} questions`
+            description: `Out of ${analytics?.totalQuestions ?? 0} questions`,
+            icon: "✨"
         }
     ];
 
+    const getPerformanceColor = (percentage) => {
+        if (percentage >= 75) return "text-emerald-300";
+        if (percentage >= 50) return "text-amber-300";
+        return "text-red-300";
+    };
+
+    const getProgressColor = (percentage) => {
+        if (percentage >= 75) return "from-emerald-500 to-emerald-300";
+        if (percentage >= 50) return "from-amber-500 to-amber-300";
+        return "from-red-500 to-red-300";
+    };
+
     return (
-        <div className="min-h-screen bg-slate-950 text-white p-6 md:p-10">
+        <div className="min-h-screen ambient-background text-white px-4 py-6 md:px-8 md:py-10">
+
             <div className="max-w-7xl mx-auto">
 
-                <button
-                    onClick={() => navigate("/dashboard")}
-                    className="text-slate-400 hover:text-white mb-8"
-                >
-                    ← Back to Dashboard
-                </button>
-
                 {/* Header */}
-                <div className="flex flex-col md:flex-row justify-between gap-5 mb-10">
-                    <div>
-                        <p className="text-indigo-400 font-medium mb-2">
-                            AI POWERED LEARNING
-                        </p>
-
-                        <h1 className="text-3xl md:text-4xl font-bold mb-3">
-                            Quiz Analytics
-                        </h1>
-
-                        <p className="text-slate-400">
-                            Understand your performance and improve your learning.
-                        </p>
-                    </div>
+                <div className="mb-10 animate-fade-in">
 
                     <button
-                        onClick={() => navigate("/my-quizzes")}
-                        className="h-fit bg-indigo-600 hover:bg-indigo-700 px-5 py-3 rounded-xl"
+                        onClick={() => navigate("/dashboard")}
+                        className="text-sm text-slate-400 hover:text-emerald-300 transition mb-7 flex items-center gap-2"
                     >
-                        View My Quizzes →
+                        ← Back to Dashboard
                     </button>
+
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+
+                        <div>
+                            <div className="flex items-center gap-3 mb-3">
+                                <div className="w-11 h-11 rounded-xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center text-2xl">
+                                    📊
+                                </div>
+
+                                <span className="text-xs font-semibold tracking-[0.2em] uppercase text-emerald-400">
+                                    AI Powered Learning
+                                </span>
+                            </div>
+
+                            <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+                                Quiz <span className="gradient-text">Analytics</span>
+                            </h1>
+
+                            <p className="text-slate-400 mt-3 max-w-xl">
+                                Understand your performance, discover your strengths,
+                                and identify areas where you can improve.
+                            </p>
+                        </div>
+
+                        <button
+                            onClick={() => navigate("/my-quizzes")}
+                            className="h-fit border border-emerald-400/30 text-emerald-300 hover:bg-emerald-400/10 px-5 py-3 rounded-xl transition"
+                        >
+                            View My Quizzes →
+                        </button>
+
+                    </div>
                 </div>
 
                 {/* Statistics */}
                 <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-10">
-                    {stats.map((stat) => (
+
+                    {stats.map((stat, index) => (
                         <div
                             key={stat.title}
-                            className="bg-slate-900 border border-slate-800 rounded-2xl p-6"
+                            style={{ animationDelay: `${index * 100}ms` }}
+                            className="glass-panel rounded-2xl p-6 hover:border-emerald-400/30 hover:-translate-y-1 transition-all duration-300 animate-slide-up"
                         >
-                            <p className="text-slate-400 text-sm">
-                                {stat.title}
-                            </p>
+                            <div className="flex justify-between items-center mb-5">
+                                <p className="text-slate-400 text-sm">
+                                    {stat.title}
+                                </p>
+                                <span className="text-xl">{stat.icon}</span>
+                            </div>
 
-                            <h2 className="text-3xl font-bold mt-4 text-indigo-400">
+                            <h2 className="text-3xl font-bold text-emerald-300">
                                 {stat.value}
                             </h2>
 
@@ -200,200 +238,282 @@ const QuizAnalytics = () => {
                             </p>
                         </div>
                     ))}
+
                 </section>
 
                 {!hasAttempts ? (
-                    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center">
-                        <h2 className="text-xl font-bold mb-3">
-                            No quiz attempts yet
+
+                    <div className="glass-panel rounded-3xl p-10 md:p-16 text-center animate-fade-in">
+
+                        <div className="w-20 h-20 mx-auto rounded-3xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center text-4xl mb-6">
+                            🎯
+                        </div>
+
+                        <h2 className="text-2xl font-bold mb-3">
+                            No Quiz Attempts Yet
                         </h2>
 
-                        <p className="text-slate-400 mb-6">
-                            Attempt a quiz to unlock your performance analytics and AI insights.
+                        <p className="text-slate-400 max-w-md mx-auto mb-8">
+                            Attempt your first quiz to unlock your performance
+                            analytics, topic insights, and personalized AI recommendations.
                         </p>
 
                         <button
                             onClick={() => navigate("/quiz-generator")}
-                            className="bg-indigo-600 hover:bg-indigo-700 px-6 py-3 rounded-xl"
+                            className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-7 py-3 rounded-xl transition hover:-translate-y-1"
                         >
-                            Generate Your First Quiz
+                            Generate Your First Quiz →
                         </button>
+
                     </div>
+
                 ) : (
-                    <>
-                        {/* Topic performance */}
-                        <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 mb-8">
-                            <h2 className="text-xl font-bold mb-6">
-                                Topic-wise Performance
-                            </h2>
 
-                            {analytics.topicPerformance.map((item) => (
-                                <div key={item.topic} className="mb-6 last:mb-0">
-                                    <div className="flex justify-between gap-3 mb-2">
-                                        <span className="font-medium">
-                                            {item.topic}
-                                        </span>
+                    <div className="space-y-8">
 
-                                        <span className="text-indigo-400 font-semibold">
-                                            {item.percentage}%
-                                        </span>
-                                    </div>
+                        {/* Topic Performance */}
+                        <section className="glass-panel rounded-3xl p-6 md:p-8 animate-slide-up">
 
-                                    <div className="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
-                                        <div
-                                            className="bg-indigo-500 h-full rounded-full transition-all"
-                                            style={{
-                                                width: `${item.percentage}%`
-                                            }}
-                                        />
-                                    </div>
-
-                                    <p className="text-xs text-slate-500 mt-2">
-                                        {item.correctAnswers} correct out of {item.totalQuestions} questions
-                                    </p>
+                            <div className="flex items-center gap-3 mb-2">
+                                <div className="w-10 h-10 rounded-xl bg-emerald-400/10 flex items-center justify-center text-xl">
+                                    📈
                                 </div>
-                            ))}
+
+                                <h2 className="text-xl font-bold">
+                                    Topic-wise Performance
+                                </h2>
+                            </div>
+
+                            <p className="text-sm text-slate-400 mb-8">
+                                Track how well you are performing in different topics.
+                            </p>
+
+                            <div className="space-y-7">
+
+                                {(analytics.topicPerformance || []).map((item) => (
+                                    <div key={item.topic}>
+
+                                        <div className="flex justify-between items-center gap-3 mb-3">
+                                            <span className="font-medium text-slate-200">
+                                                {item.topic}
+                                            </span>
+
+                                            <span className={`font-bold ${getPerformanceColor(item.percentage)}`}>
+                                                {item.percentage}%
+                                            </span>
+                                        </div>
+
+                                        <div className="w-full bg-white/5 h-3 rounded-full overflow-hidden">
+                                            <div
+                                                className={`h-full rounded-full bg-gradient-to-r ${getProgressColor(item.percentage)} transition-all duration-700`}
+                                                style={{
+                                                    width: `${Math.min(100, Math.max(0, item.percentage))}%`
+                                                }}
+                                            />
+                                        </div>
+
+                                        <p className="text-xs text-slate-500 mt-2">
+                                            {item.correctAnswers} correct out of {item.totalQuestions} questions
+                                        </p>
+
+                                    </div>
+                                ))}
+
+                                {(!analytics.topicPerformance ||
+                                    analytics.topicPerformance.length === 0) && (
+                                    <p className="text-slate-400 text-sm">
+                                        Topic performance data is not available yet.
+                                    </p>
+                                )}
+
+                            </div>
+
                         </section>
 
-                        {/* Strong and weak topics */}
-                        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        {/* Strong and Weak Topics */}
+                        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-                            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                <h2 className="text-xl font-bold text-green-400 mb-5">
-                                    Strong Topics
-                                </h2>
+                            {/* Strong Topics */}
+                            <div className="glass-panel rounded-2xl p-6">
 
-                                {analytics.strongTopics.length > 0 ? (
+                                <div className="flex items-center gap-3 mb-6">
+                                    <div className="w-10 h-10 rounded-xl bg-emerald-400/10 flex items-center justify-center">
+                                        💪
+                                    </div>
+
+                                    <h2 className="text-xl font-bold text-emerald-300">
+                                        Strong Topics
+                                    </h2>
+                                </div>
+
+                                {(analytics.strongTopics || []).length > 0 ? (
                                     analytics.strongTopics.map((item) => (
                                         <div
                                             key={item.topic}
-                                            className="flex justify-between items-center bg-slate-950 p-4 rounded-xl mb-3"
+                                            className="flex justify-between items-center gap-3 bg-[#101714] border border-emerald-400/10 p-4 rounded-xl mb-3 last:mb-0 hover:border-emerald-400/30 transition"
                                         >
-                                            <span>{item.topic}</span>
-                                            <span className="text-green-400 font-semibold">
+                                            <span className="text-slate-200">
+                                                {item.topic}
+                                            </span>
+
+                                            <span className="text-emerald-300 font-bold">
                                                 {item.percentage}%
                                             </span>
                                         </div>
                                     ))
                                 ) : (
-                                    <p className="text-slate-400">
+                                    <p className="text-slate-400 text-sm">
                                         Keep practicing to identify your strong topics.
                                     </p>
                                 )}
+
                             </div>
 
-                            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                                <h2 className="text-xl font-bold text-red-400 mb-5">
-                                    Topics to Improve
-                                </h2>
+                            {/* Weak Topics */}
+                            <div className="glass-panel rounded-2xl p-6">
 
-                                {analytics.weakTopics.length > 0 ? (
+                                <div className="flex items-center gap-3 mb-6">
+                                    <div className="w-10 h-10 rounded-xl bg-amber-400/10 flex items-center justify-center">
+                                        🎯
+                                    </div>
+
+                                    <h2 className="text-xl font-bold text-amber-300">
+                                        Topics to Improve
+                                    </h2>
+                                </div>
+
+                                {(analytics.weakTopics || []).length > 0 ? (
                                     analytics.weakTopics.map((item) => (
                                         <div
                                             key={item.topic}
-                                            className="flex justify-between items-center bg-slate-950 p-4 rounded-xl mb-3"
+                                            className="flex justify-between items-center gap-3 bg-[#101714] border border-amber-400/10 p-4 rounded-xl mb-3 last:mb-0 hover:border-amber-400/30 transition"
                                         >
-                                            <span>{item.topic}</span>
-                                            <span className="text-red-400 font-semibold">
+                                            <span className="text-slate-200">
+                                                {item.topic}
+                                            </span>
+
+                                            <span className="text-amber-300 font-bold">
                                                 {item.percentage}%
                                             </span>
                                         </div>
                                     ))
                                 ) : (
-                                    <p className="text-slate-400">
+                                    <p className="text-slate-400 text-sm">
                                         No weak topics identified below 50%.
                                     </p>
                                 )}
+
                             </div>
 
                         </section>
 
-                        {/* AI Insights */}
-                        <section className="bg-gradient-to-br from-indigo-950 to-slate-900 border border-indigo-800/50 rounded-2xl p-6 md:p-8">
+                        {/* Gemini AI Insights */}
+                        <section className="rounded-3xl border border-emerald-400/20 bg-gradient-to-br from-emerald-950/60 via-[#18231E] to-[#101714] p-6 md:p-8 shadow-xl shadow-emerald-950/20">
 
-                            <div className="flex items-center gap-3 mb-4">
-                                <span className="text-3xl">✨</span>
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 mb-6">
 
-                                <div>
-                                    <h2 className="text-2xl font-bold">
-                                        Gemini AI Learning Insights
-                                    </h2>
+                                <div className="flex items-center gap-4">
+                                    <div className="w-14 h-14 rounded-2xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center text-3xl">
+                                        ✨
+                                    </div>
 
-                                    <p className="text-indigo-300 text-sm">
-                                        Personalized analysis of your quiz performance
-                                    </p>
+                                    <div>
+                                        <h2 className="text-xl md:text-2xl font-bold">
+                                            Gemini AI Learning Insights
+                                        </h2>
+
+                                        <p className="text-emerald-300/70 text-sm mt-1">
+                                            Personalized performance analysis
+                                        </p>
+                                    </div>
                                 </div>
+
+                                <span className="text-xs text-emerald-300 bg-emerald-400/10 border border-emerald-400/20 px-3 py-2 rounded-full w-fit">
+                                    AI Powered ✦
+                                </span>
+
                             </div>
 
-                            <p className="text-slate-300 mb-6">
-                                Let Gemini analyze your performance and create a personalized improvement plan.
+                            <p className="text-slate-300 mb-6 leading-relaxed">
+                                Let Gemini analyze your quiz performance and provide
+                                personalized recommendations to help you improve.
                             </p>
 
                             <button
                                 onClick={handleGenerateInsights}
                                 disabled={generating}
-                                className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 px-6 py-3 rounded-xl font-semibold mb-6"
+                                className="bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-bold px-6 py-3 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/20 mb-6 flex items-center gap-3"
                             >
-                                {generating
-                                    ? "Analyzing Your Performance..."
-                                    : insights
-                                        ? "Regenerate AI Insights"
-                                        : "Generate AI Insights ✨"}
+                                {generating ? (
+                                    <>
+                                        <span className="w-5 h-5 border-2 border-slate-950/30 border-t-slate-950 rounded-full animate-spin" />
+                                        Analyzing Your Performance...
+                                    </>
+                                ) : (
+                                    insights
+                                        ? "Regenerate AI Insights ✨"
+                                        : "Generate AI Insights ✨"
+                                )}
                             </button>
 
                             {aiMessage && (
-                                <p className="text-green-400 text-sm mb-4">
+                                <p className="text-emerald-300 text-sm mb-5">
                                     {aiMessage}
                                 </p>
                             )}
 
                             {error && (
-                                <p className="text-red-400 text-sm mb-4">
+                                <div className="bg-red-500/10 border border-red-500/20 text-red-300 text-sm rounded-xl px-4 py-3 mb-5">
                                     {error}
-                                </p>
+                                </div>
                             )}
 
                             {insights && (
-                                <div className="space-y-6">
+                                <div className="space-y-5 animate-fade-in">
 
-                                    <div className="bg-slate-950/70 rounded-xl p-5">
-                                        <h3 className="font-bold text-indigo-300 mb-3">
+                                    {/* Overall Feedback */}
+                                    <div className="bg-[#101714]/80 border border-white/5 rounded-2xl p-5">
+                                        <h3 className="font-bold text-emerald-300 mb-3">
                                             Overall Feedback
                                         </h3>
 
-                                        <p className="text-slate-300">
+                                        <p className="text-slate-300 leading-relaxed">
                                             {insights.overallFeedback}
                                         </p>
 
-                                        <p className="mt-4 text-sm">
-                                            Performance Level:{" "}
-                                            <span className="text-indigo-400 font-bold">
+                                        <div className="mt-5 pt-4 border-t border-white/5">
+                                            <span className="text-sm text-slate-400">
+                                                Performance Level:{" "}
+                                            </span>
+
+                                            <span className="text-emerald-300 font-bold">
                                                 {insights.performanceLevel}
                                             </span>
-                                        </p>
+                                        </div>
                                     </div>
 
+                                    {/* Strong and weak areas */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-                                        <div className="bg-slate-950/70 rounded-xl p-5">
-                                            <h3 className="text-green-400 font-bold mb-3">
-                                                Strong Areas
+                                        <div className="bg-[#101714]/80 border border-emerald-400/10 rounded-2xl p-5">
+                                            <h3 className="text-emerald-300 font-bold mb-4">
+                                                💪 Strong Areas
                                             </h3>
 
-                                            {insights.strongAreas.map((area, index) => (
-                                                <p key={index} className="text-slate-300 mb-2">
+                                            {(insights.strongAreas || []).map((area, index) => (
+                                                <p key={index} className="text-slate-300 mb-3 last:mb-0 leading-relaxed">
                                                     ✓ {area}
                                                 </p>
                                             ))}
                                         </div>
 
-                                        <div className="bg-slate-950/70 rounded-xl p-5">
-                                            <h3 className="text-red-400 font-bold mb-3">
-                                                Areas to Improve
+                                        <div className="bg-[#101714]/80 border border-amber-400/10 rounded-2xl p-5">
+                                            <h3 className="text-amber-300 font-bold mb-4">
+                                                🎯 Areas to Improve
                                             </h3>
 
-                                            {insights.weakAreas.map((area, index) => (
-                                                <p key={index} className="text-slate-300 mb-2">
+                                            {(insights.weakAreas || []).map((area, index) => (
+                                                <p key={index} className="text-slate-300 mb-3 last:mb-0 leading-relaxed">
                                                     • {area}
                                                 </p>
                                             ))}
@@ -401,34 +521,44 @@ const QuizAnalytics = () => {
 
                                     </div>
 
-                                    <div className="bg-slate-950/70 rounded-xl p-5">
-                                        <h3 className="font-bold text-indigo-300 mb-4">
+                                    {/* Recommendations */}
+                                    <div className="bg-[#101714]/80 border border-white/5 rounded-2xl p-5">
+                                        <h3 className="font-bold text-emerald-300 mb-5">
                                             Personalized Recommendations
                                         </h3>
 
-                                        {insights.recommendations.map((item, index) => (
-                                            <p key={index} className="text-slate-300 mb-3">
-                                                {index + 1}. {item}
-                                            </p>
-                                        ))}
+                                        <div className="space-y-4">
+                                            {(insights.recommendations || []).map((item, index) => (
+                                                <div key={index} className="flex gap-3 items-start">
+                                                    <span className="w-7 h-7 shrink-0 rounded-lg bg-emerald-400/10 text-emerald-300 flex items-center justify-center text-xs font-bold">
+                                                        {index + 1}
+                                                    </span>
+
+                                                    <p className="text-slate-300 leading-relaxed pt-1">
+                                                        {item}
+                                                    </p>
+                                                </div>
+                                            ))}
+                                        </div>
                                     </div>
 
-                                    <div className="bg-slate-950/70 rounded-xl p-5">
-                                        <h3 className="font-bold text-indigo-300 mb-5">
+                                    {/* Improvement Plan */}
+                                    <div className="bg-[#101714]/80 border border-white/5 rounded-2xl p-5">
+                                        <h3 className="font-bold text-emerald-300 mb-6">
                                             Three-Day Improvement Plan
                                         </h3>
 
-                                        <div className="space-y-4">
-                                            {insights.improvementPlan.map((item) => (
+                                        <div className="space-y-5">
+                                            {(insights.improvementPlan || []).map((item) => (
                                                 <div
                                                     key={item.day}
                                                     className="flex gap-4 items-start"
                                                 >
-                                                    <div className="bg-indigo-600 rounded-lg px-3 py-2 text-sm font-bold">
+                                                    <div className="shrink-0 bg-emerald-400/10 border border-emerald-400/20 text-emerald-300 rounded-xl px-3 py-2 text-sm font-bold">
                                                         Day {item.day}
                                                     </div>
 
-                                                    <p className="text-slate-300 pt-2">
+                                                    <p className="text-slate-300 leading-relaxed pt-2">
                                                         {item.task}
                                                     </p>
                                                 </div>
@@ -438,9 +568,15 @@ const QuizAnalytics = () => {
 
                                 </div>
                             )}
+
                         </section>
-                    </>
+
+                    </div>
                 )}
+
+                <div className="text-center mt-10 text-xs text-slate-600">
+                    Measure your progress. Improve every day. 🌱
+                </div>
 
             </div>
         </div>
