@@ -1,6 +1,17 @@
 
 import { useEffect, useState } from "react";
-import { Clock, Bell, Save } from "lucide-react";
+import {
+    Clock,
+    Bell,
+    Save,
+    CheckCircle2,
+    AlertCircle,
+    Loader2,
+    CalendarCheck,
+    BellRing,
+    Moon
+} from "lucide-react";
+
 import { auth } from "../services/firebase";
 
 const API_URL = "https://ai-syllabus-analyzer.onrender.com/api/notifications";
@@ -9,8 +20,10 @@ function ReminderSettings() {
     const [enabled, setEnabled] = useState(true);
     const [dailyReminderTime, setDailyReminderTime] = useState("09:00");
     const [taskReminderEnabled, setTaskReminderEnabled] = useState(true);
+
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
@@ -100,111 +113,204 @@ function ReminderSettings() {
         }
     };
 
+    const toggleClass = (checked) =>
+        `relative w-12 h-6 rounded-full transition-colors duration-300 ${
+            checked ? "bg-emerald-500" : "bg-slate-600"
+        }`;
+
     if (loading) {
         return (
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 mt-6 text-slate-400">
-                Loading reminder settings...
+            <div className="flex items-center justify-center gap-3 py-12 text-slate-400">
+                <Loader2 size={22} className="animate-spin text-emerald-400" />
+                <span className="text-sm">Loading reminder settings...</span>
             </div>
         );
     }
 
     return (
-        <section className="bg-slate-900 border border-slate-800 rounded-xl p-6 mt-6">
+        <section className="relative overflow-hidden">
 
-            <div className="flex items-center gap-3 mb-5">
-                <Bell size={24} className="text-blue-400" />
+            {/* Decorative Background */}
+            <div className="absolute -top-20 -right-20 w-48 h-48 bg-emerald-400/5 rounded-full blur-3xl pointer-events-none" />
 
-                <div>
-                    <h2 className="text-xl font-bold text-white">
-                        Study Reminder Settings
-                    </h2>
+            <div className="relative">
 
-                    <p className="text-slate-400 text-sm">
-                        Customize when SyllabusAI reminds you to study.
-                    </p>
-                </div>
-            </div>
+                {/* Heading */}
+                <div className="flex items-center gap-3 mb-6">
 
-            <form onSubmit={handleSave} className="space-y-5">
+                    <div className="w-12 h-12 rounded-xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center">
+                        <BellRing size={23} className="text-emerald-400" />
+                    </div>
 
-                {/* Daily Reminders */}
-                <label className="flex items-center justify-between gap-4 cursor-pointer">
                     <div>
-                        <p className="text-white font-medium">
-                            Enable Daily Reminders
-                        </p>
+                        <h2 className="text-lg font-bold text-white">
+                            Study Reminder Settings
+                        </h2>
 
-                        <p className="text-slate-400 text-sm">
-                            Receive daily study notifications.
+                        <p className="text-slate-400 text-sm mt-1">
+                            Build a consistent and productive study routine.
                         </p>
                     </div>
 
-                    <input
-                        type="checkbox"
-                        checked={enabled}
-                        onChange={(e) => setEnabled(e.target.checked)}
-                        className="w-5 h-5 accent-blue-500"
-                    />
-                </label>
+                </div>
 
-                {/* Reminder Time */}
-                <div>
-                    <label className="block text-white font-medium mb-2">
-                        Daily Reminder Time
-                    </label>
+                <form onSubmit={handleSave} className="space-y-5">
 
-                    <div className="flex items-center gap-3">
-                        <Clock size={20} className="text-blue-400" />
+                    {/* Daily Reminder Toggle */}
+                    <div className="flex items-center justify-between gap-4 p-4 md:p-5 rounded-2xl bg-[#101714] border border-white/5">
+
+                        <div className="flex items-start gap-3">
+
+                            <div className="w-10 h-10 rounded-xl bg-emerald-400/10 flex items-center justify-center shrink-0">
+                                <Bell size={19} className="text-emerald-400" />
+                            </div>
+
+                            <div>
+                                <p className="text-white font-semibold">
+                                    Enable Daily Reminders
+                                </p>
+
+                                <p className="text-slate-500 text-sm mt-1">
+                                    Receive daily notifications to stay consistent.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-checked={enabled}
+                            aria-label="Enable daily reminders"
+                            onClick={() => setEnabled(!enabled)}
+                            className={`${toggleClass(enabled)} shrink-0`}
+                        >
+                            <span
+                                className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform duration-300 ${
+                                    enabled ? "translate-x-6" : "translate-x-0"
+                                }`}
+                            />
+                        </button>
+
+                    </div>
+
+                    {/* Reminder Time */}
+                    <div className={`p-4 md:p-5 rounded-2xl bg-[#101714] border border-white/5 transition-opacity ${
+                        !enabled ? "opacity-50" : ""
+                    }`}>
+
+                        <div className="flex items-center gap-3 mb-4">
+
+                            <div className="w-10 h-10 rounded-xl bg-emerald-400/10 flex items-center justify-center">
+                                <Clock size={19} className="text-emerald-400" />
+                            </div>
+
+                            <div>
+                                <p className="text-white font-semibold">
+                                    Daily Reminder Time
+                                </p>
+
+                                <p className="text-slate-500 text-sm mt-1">
+                                    Choose when you want to be reminded.
+                                </p>
+                            </div>
+
+                        </div>
 
                         <input
                             type="time"
                             value={dailyReminderTime}
                             onChange={(e) => setDailyReminderTime(e.target.value)}
                             disabled={!enabled}
-                            className="bg-slate-800 border border-slate-700 text-white rounded-lg p-3 disabled:opacity-50"
+                            className="w-full sm:w-auto bg-[#18231E] border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10 transition disabled:cursor-not-allowed"
                         />
-                    </div>
-                </div>
 
-                {/* Task Reminders */}
-                <label className="flex items-center justify-between gap-4 cursor-pointer">
-                    <div>
-                        <p className="text-white font-medium">
-                            Task Reminders
+                        <p className="text-xs text-slate-500 mt-3 flex items-center gap-2">
+                            <Moon size={14} />
+                            Your selected time uses your local timezone.
                         </p>
 
-                        <p className="text-slate-400 text-sm">
-                            Remind me about pending tasks scheduled for today.
-                        </p>
                     </div>
 
-                    <input
-                        type="checkbox"
-                        checked={taskReminderEnabled}
-                        onChange={(e) => setTaskReminderEnabled(e.target.checked)}
-                        disabled={!enabled}
-                        className="w-5 h-5 accent-blue-500"
-                    />
-                </label>
+                    {/* Task Reminder Toggle */}
+                    <div className={`flex items-center justify-between gap-4 p-4 md:p-5 rounded-2xl bg-[#101714] border border-white/5 transition-opacity ${
+                        !enabled ? "opacity-50" : ""
+                    }`}>
 
-                {message && (
-                    <p className="text-green-400 text-sm">{message}</p>
-                )}
+                        <div className="flex items-start gap-3">
 
-                {error && (
-                    <p className="text-red-400 text-sm">{error}</p>
-                )}
+                            <div className="w-10 h-10 rounded-xl bg-emerald-400/10 flex items-center justify-center shrink-0">
+                                <CalendarCheck size={19} className="text-emerald-400" />
+                            </div>
 
-                <button
-                    type="submit"
-                    disabled={saving}
-                    className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 px-5 py-3 rounded-lg text-white font-semibold"
-                >
-                    <Save size={18} />
-                    {saving ? "Saving..." : "Save Reminder Settings"}
-                </button>
+                            <div>
+                                <p className="text-white font-semibold">
+                                    Task Reminders
+                                </p>
 
-            </form>
+                                <p className="text-slate-500 text-sm mt-1">
+                                    Get reminders about pending tasks scheduled for today.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-checked={taskReminderEnabled}
+                            aria-label="Enable task reminders"
+                            disabled={!enabled}
+                            onClick={() => setTaskReminderEnabled(!taskReminderEnabled)}
+                            className={`${toggleClass(taskReminderEnabled)} shrink-0 disabled:cursor-not-allowed`}
+                        >
+                            <span
+                                className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform duration-300 ${
+                                    taskReminderEnabled ? "translate-x-6" : "translate-x-0"
+                                }`}
+                            />
+                        </button>
+
+                    </div>
+
+                    {/* Success Message */}
+                    {message && (
+                        <div className="flex items-center gap-3 p-4 rounded-xl bg-emerald-400/10 border border-emerald-400/20 animate-fade-in">
+                            <CheckCircle2 size={19} className="text-emerald-400 shrink-0" />
+                            <p className="text-sm text-emerald-300">{message}</p>
+                        </div>
+                    )}
+
+                    {/* Error Message */}
+                    {error && (
+                        <div className="flex items-center gap-3 p-4 rounded-xl bg-red-500/10 border border-red-400/20 animate-fade-in">
+                            <AlertCircle size={19} className="text-red-400 shrink-0" />
+                            <p className="text-sm text-red-300">{error}</p>
+                        </div>
+                    )}
+
+                    {/* Save Button */}
+                    <button
+                        type="submit"
+                        disabled={saving}
+                        className="flex items-center justify-center gap-2 w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 px-6 py-3.5 rounded-xl font-bold transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/20"
+                    >
+                        {saving ? (
+                            <>
+                                <Loader2 size={18} className="animate-spin" />
+                                Saving...
+                            </>
+                        ) : (
+                            <>
+                                <Save size={18} />
+                                Save Reminder Settings
+                            </>
+                        )}
+                    </button>
+
+                </form>
+
+            </div>
         </section>
     );
 }
