@@ -1,8 +1,297 @@
+
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ================================
+   SYLLABUS AI - GLOBAL DESIGN SYSTEM
+================================ */
+
+:root {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+    color-scheme: dark;
+
+    --bg-primary: #101714;
+    --bg-secondary: #18231e;
+    --accent: #10b981;
+    --accent-light: #a7f3d0;
+    --text-primary: #f0fdf4;
+    --text-secondary: #94a3a0;
+}
+
+/* Global reset */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    font-family: inherit;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Main application */
+
+#root {
+    min-height: 100vh;
+}
+
+/* Text selection */
+
+::selection {
+    background: rgba(16, 185, 129, 0.35);
+    color: white;
+}
+
+/* Scrollbar */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #101714;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #34443b;
+    border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #10b981;
+}
+
+/* Buttons */
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+/* Input focus */
+
+input,
+textarea,
+select {
+    font-family: inherit;
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* ================================
+   REUSABLE GLASS EFFECTS
+================================ */
+
+.glass-panel {
+    background: rgba(24, 35, 30, 0.75);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(167, 243, 208, 0.10);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+.glass-panel:hover {
+    border-color: rgba(16, 185, 129, 0.30);
+}
+
+/* Emerald glow */
+
+.emerald-glow {
+    box-shadow:
+        0 0 15px rgba(16, 185, 129, 0.12),
+        0 0 35px rgba(16, 185, 129, 0.06);
+}
+
+.emerald-glow:hover {
+    box-shadow:
+        0 0 20px rgba(16, 185, 129, 0.25),
+        0 0 45px rgba(16, 185, 129, 0.12);
+}
+
+/* Ambient background */
+
+.ambient-background {
+    background:
+        radial-gradient(
+            ellipse at 15% 10%,
+            rgba(16, 185, 129, 0.10),
+            transparent 40%
+        ),
+        radial-gradient(
+            ellipse at 85% 80%,
+            rgba(20, 184, 166, 0.08),
+            transparent 40%
+        ),
+        #101714;
+}
+
+/* Gradient text */
+
+.gradient-text {
+    background: linear-gradient(
+        110deg,
+        #a7f3d0,
+        #10b981,
+        #5eead4
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+/* ================================
+   ANIMATIONS
+================================ */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes pulseGlow {
+    0%, 100% {
+        box-shadow: 0 0 12px rgba(16, 185, 129, 0.12);
+    }
+
+    50% {
+        box-shadow: 0 0 28px rgba(16, 185, 129, 0.30);
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+/* Animation utility classes */
+
+.animate-fade-in {
+    animation: fadeIn 0.6s ease-out both;
+}
+
+.animate-slide-up {
+    animation: slideUp 0.7s ease-out both;
+}
+
+.animate-float {
+    animation: float 4s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+    animation: pulseGlow 3s ease-in-out infinite;
+}
+
+.animate-shimmer {
+    background: linear-gradient(
+        90deg,
+        #18231e 25%,
+        #263a30 50%,
+        #18231e 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite linear;
+}
+
+/* Staggered animations */
+
+.delay-100 {
+    animation-delay: 100ms;
+}
+
+.delay-200 {
+    animation-delay: 200ms;
+}
+
+.delay-300 {
+    animation-delay: 300ms;
+}
+
+.delay-400 {
+    animation-delay: 400ms;
+}
+
+/* Respect accessibility preferences */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
