@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Bell, CheckCheck, Clock, BookOpen, X } from "lucide-react";
 import { auth } from "../services/firebase";
 
-const API_URL = "http://ai-syllabus-analyzer.onrender.com/api/notifications";
+const API_URL = "https://ai-syllabus-analyzer.onrender.com/api/notifications";
 
 function NotificationCenter() {
     const [notifications, setNotifications] = useState([]);

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { auth } from "../services/firebase";
 
-const API = "http://ai-syllabus-analyzer.onrender.com/api/study-plans";
+const API = "https://ai-syllabus-analyzer.onrender.com/api/study-plans";
 
 const StudyPlanDetails = () => {
     const { id } = useParams();

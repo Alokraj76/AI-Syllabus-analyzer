@@ -35,7 +35,7 @@ const SyllabusDetails = () => {
                 const token = await user.getIdToken();
 
                 const response = await fetch(
-                    `http://ai-syllabus-analyzer.onrender.com/api/syllabi/${id}`,
+                    `https://ai-syllabus-analyzer.onrender.com/api/syllabi/${id}`,
                     {
                         headers: {
                             Authorization: `Bearer ${token}`

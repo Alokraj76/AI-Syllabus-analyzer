@@ -31,7 +31,7 @@ const StudyPlanner = () => {
                 const token = await user.getIdToken();
 
                 const response = await fetch(
-                    "http://ai-syllabus-analyzer.onrender.com/api/syllabi",
+                    "https://ai-syllabus-analyzer.onrender.com/api/syllabi",
                     {
                         headers: {
                             Authorization: `Bearer ${token}`
@@ -87,7 +87,7 @@ const StudyPlanner = () => {
             const token = await user.getIdToken();
 
             const response = await fetch(
-                "http://ai-syllabus-analyzer.onrender.com/api/study-plans",
+                "https://ai-syllabus-analyzer.onrender.com/api/study-plans",
                 {
                     method: "POST",
                     headers: {
