@@ -1,6 +1,18 @@
 
 import { useEffect, useState } from "react";
-import { Bell, CheckCheck, Clock, BookOpen, X } from "lucide-react";
+import {
+    Bell,
+    CheckCheck,
+    Clock,
+    BookOpen,
+    X,
+    RefreshCw,
+    CheckCircle2,
+    AlertCircle,
+    Loader2,
+    BellRing
+} from "lucide-react";
+
 import { auth } from "../services/firebase";
 
 const API_URL = "https://ai-syllabus-analyzer.onrender.com/api/notifications";
@@ -11,6 +23,7 @@ function NotificationCenter() {
     const [isOpen, setIsOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [refreshing, setRefreshing] = useState(false);
 
     const getToken = async () => {
         const user = auth.currentUser;
@@ -23,10 +36,12 @@ function NotificationCenter() {
     };
 
     // Fetch notifications
-    const fetchNotifications = async () => {
+    const fetchNotifications = async (isRefresh = false) => {
         try {
             setLoading(true);
             setError("");
+
+            if (isRefresh) setRefreshing(true);
 
             const token = await getToken();
 
@@ -39,7 +54,9 @@ function NotificationCenter() {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || "Failed to load notifications.");
+                throw new Error(
+                    data.message || "Failed to load notifications."
+                );
             }
 
             setNotifications(data.notifications || []);
@@ -50,10 +67,11 @@ function NotificationCenter() {
             setError(err.message);
         } finally {
             setLoading(false);
+            setRefreshing(false);
         }
     };
 
-    // Fetch notifications on component mount
+    // Fetch on mount and every 30 seconds
     useEffect(() => {
         fetchNotifications();
 
@@ -111,7 +129,9 @@ function NotificationCenter() {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || "Unable to update notifications.");
+                throw new Error(
+                    data.message || "Unable to update notifications."
+                );
             }
 
             setNotifications((previous) =>
@@ -150,13 +170,14 @@ function NotificationCenter() {
                         fetchNotifications();
                     }
                 }}
-                className="relative p-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition"
+                className="relative p-3 rounded-xl bg-[#18231E] border border-white/5 hover:border-emerald-400/30 hover:bg-emerald-400/10 text-slate-300 hover:text-emerald-300 transition-all duration-300"
                 aria-label="Notifications"
+                aria-expanded={isOpen}
             >
-                <Bell size={22} />
+                <Bell size={21} />
 
                 {unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 flex items-center justify-center bg-red-500 text-white text-xs rounded-full">
+                    <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 flex items-center justify-center bg-emerald-500 text-slate-950 text-[10px] font-bold rounded-full border-2 border-[#101714]">
                         {unreadCount > 99 ? "99+" : unreadCount}
                     </span>
                 )}
@@ -164,143 +185,215 @@ function NotificationCenter() {
 
             {/* Notification Panel */}
             {isOpen && (
-                <div className="absolute right-0 top-14 w-[350px] sm:w-[400px] max-w-[90vw] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl z-50 overflow-hidden">
+                <>
+                    {/* Mobile overlay */}
+                    <div
+                        className="fixed inset-0 z-40 bg-black/30 sm:hidden"
+                        onClick={() => setIsOpen(false)}
+                    />
 
-                    {/* Header */}
-                    <div className="flex justify-between items-center p-4 border-b border-slate-700">
+                    <div className="absolute right-0 top-14 w-[350px] sm:w-[400px] max-w-[90vw] bg-[#18231E] border border-white/10 rounded-2xl shadow-2xl shadow-black/40 z-50 overflow-hidden animate-fade-in">
 
-                        <div>
-                            <h3 className="text-white font-bold text-lg">
-                                Notifications
-                            </h3>
+                        {/* Header */}
+                        <div className="flex justify-between items-center p-5 border-b border-white/5 bg-gradient-to-r from-emerald-400/5 to-transparent">
 
-                            <p className="text-slate-400 text-xs mt-1">
-                                {unreadCount} unread notification(s)
-                            </p>
-                        </div>
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <BellRing
+                                        size={19}
+                                        className="text-emerald-400"
+                                    />
 
-                        <div className="flex items-center gap-2">
+                                    <h3 className="text-white font-bold text-lg">
+                                        Notifications
+                                    </h3>
+                                </div>
 
-                            {unreadCount > 0 && (
-                                <button
-                                    onClick={markAllAsRead}
-                                    title="Mark all as read"
-                                    className="text-blue-400 hover:text-blue-300"
-                                >
-                                    <CheckCheck size={20} />
-                                </button>
-                            )}
-
-                            <button
-                                onClick={() => setIsOpen(false)}
-                                className="text-slate-400 hover:text-white"
-                            >
-                                <X size={20} />
-                            </button>
-
-                        </div>
-                    </div>
-
-                    {/* Notification List */}
-                    <div className="max-h-[420px] overflow-y-auto">
-
-                        {loading && (
-                            <p className="text-center text-slate-400 py-8">
-                                Loading notifications...
-                            </p>
-                        )}
-
-                        {!loading && error && (
-                            <p className="text-center text-red-400 p-5">
-                                {error}
-                            </p>
-                        )}
-
-                        {!loading && !error && notifications.length === 0 && (
-                            <div className="text-center py-10 px-5">
-                                <Bell
-                                    size={35}
-                                    className="mx-auto text-slate-600 mb-3"
-                                />
-
-                                <p className="text-white font-medium">
-                                    No notifications yet
-                                </p>
-
-                                <p className="text-slate-400 text-sm mt-1">
-                                    Your study reminders will appear here.
+                                <p className="text-slate-400 text-xs mt-1">
+                                    {unreadCount} unread notification(s)
                                 </p>
                             </div>
-                        )}
 
-                        {!loading && !error && notifications.map((item) => (
-                            <div
-                                key={item._id}
-                                className={`p-4 border-b border-slate-800 hover:bg-slate-800/70 transition ${
-                                    !item.isRead ? "bg-blue-500/5" : ""
-                                }`}
-                            >
-                                <div className="flex gap-3">
+                            <div className="flex items-center gap-2">
 
-                                    <div className="bg-blue-500/10 p-2 rounded-lg h-fit">
-                                        <BookOpen
-                                            size={20}
-                                            className="text-blue-400"
+                                {unreadCount > 0 && (
+                                    <button
+                                        onClick={markAllAsRead}
+                                        title="Mark all as read"
+                                        className="p-2 rounded-lg text-emerald-400 hover:bg-emerald-400/10 transition"
+                                    >
+                                        <CheckCheck size={19} />
+                                    </button>
+                                )}
+
+                                <button
+                                    onClick={() => setIsOpen(false)}
+                                    className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition"
+                                    aria-label="Close notifications"
+                                >
+                                    <X size={19} />
+                                </button>
+
+                            </div>
+                        </div>
+
+                        {/* Notification List */}
+                        <div className="max-h-[420px] overflow-y-auto">
+
+                            {/* Loading */}
+                            {loading && (
+                                <div className="flex flex-col items-center justify-center py-12">
+                                    <Loader2
+                                        size={26}
+                                        className="animate-spin text-emerald-400 mb-3"
+                                    />
+
+                                    <p className="text-slate-400 text-sm">
+                                        Loading notifications...
+                                    </p>
+                                </div>
+                            )}
+
+                            {/* Error */}
+                            {!loading && error && (
+                                <div className="flex flex-col items-center text-center py-10 px-5">
+                                    <AlertCircle
+                                        size={30}
+                                        className="text-red-400 mb-3"
+                                    />
+
+                                    <p className="text-red-300 text-sm">
+                                        {error}
+                                    </p>
+
+                                    <button
+                                        onClick={() => fetchNotifications(true)}
+                                        className="mt-4 text-emerald-400 text-sm hover:text-emerald-300"
+                                    >
+                                        Try again
+                                    </button>
+                                </div>
+                            )}
+
+                            {/* Empty State */}
+                            {!loading && !error && notifications.length === 0 && (
+                                <div className="flex flex-col items-center text-center py-12 px-5">
+
+                                    <div className="w-16 h-16 rounded-2xl bg-emerald-400/10 flex items-center justify-center mb-4">
+                                        <Bell
+                                            size={30}
+                                            className="text-emerald-400"
                                         />
                                     </div>
 
-                                    <div className="flex-1 min-w-0">
+                                    <p className="text-white font-semibold">
+                                        You're all caught up!
+                                    </p>
 
-                                        <div className="flex justify-between gap-2">
-                                            <h4 className="text-white font-semibold text-sm">
-                                                {item.title}
-                                            </h4>
+                                    <p className="text-slate-400 text-sm mt-2">
+                                        Your study reminders and updates will appear here.
+                                    </p>
 
-                                            {!item.isRead && (
-                                                <span className="w-2 h-2 bg-blue-500 rounded-full mt-1 shrink-0" />
-                                            )}
+                                </div>
+                            )}
+
+                            {/* Notification Items */}
+                            {!loading && !error && notifications.map((item) => (
+                                <div
+                                    key={item._id}
+                                    className={`p-4 border-b border-white/5 hover:bg-white/[0.03] transition-all ${
+                                        !item.isRead
+                                            ? "bg-emerald-400/[0.04]"
+                                            : ""
+                                    }`}
+                                >
+                                    <div className="flex gap-3">
+
+                                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                                            item.isRead
+                                                ? "bg-white/5"
+                                                : "bg-emerald-400/10"
+                                        }`}>
+                                            <BookOpen
+                                                size={19}
+                                                className={
+                                                    item.isRead
+                                                        ? "text-slate-400"
+                                                        : "text-emerald-400"
+                                                }
+                                            />
                                         </div>
 
-                                        <p className="text-slate-400 text-sm mt-1">
-                                            {item.message}
-                                        </p>
+                                        <div className="flex-1 min-w-0">
 
-                                        <div className="flex items-center justify-between mt-3">
+                                            <div className="flex justify-between gap-2">
 
-                                            <span className="text-slate-500 text-xs flex items-center gap-1">
-                                                <Clock size={12} />
-                                                {formatDate(item.createdAt)}
-                                            </span>
+                                                <h4 className="text-white font-semibold text-sm break-words">
+                                                    {item.title}
+                                                </h4>
 
-                                            {!item.isRead && (
-                                                <button
-                                                    onClick={() => markAsRead(item._id)}
-                                                    className="text-blue-400 hover:text-blue-300 text-xs font-medium"
-                                                >
-                                                    Mark as read
-                                                </button>
-                                            )}
+                                                {!item.isRead && (
+                                                    <span className="w-2 h-2 bg-emerald-400 rounded-full mt-1 shrink-0 shadow-[0_0_8px_rgba(52,211,153,0.5)]" />
+                                                )}
+
+                                            </div>
+
+                                            <p className="text-slate-400 text-sm mt-1 leading-relaxed">
+                                                {item.message}
+                                            </p>
+
+                                            <div className="flex items-center justify-between mt-3 gap-2">
+
+                                                <span className="text-slate-500 text-xs flex items-center gap-1">
+                                                    <Clock size={12} />
+                                                    {formatDate(item.createdAt)}
+                                                </span>
+
+                                                {!item.isRead ? (
+                                                    <button
+                                                        onClick={() => markAsRead(item._id)}
+                                                        className="text-emerald-400 hover:text-emerald-300 text-xs font-semibold transition"
+                                                    >
+                                                        Mark as read
+                                                    </button>
+                                                ) : (
+                                                    <span className="text-slate-600 text-xs flex items-center gap-1">
+                                                        <CheckCircle2 size={12} />
+                                                        Read
+                                                    </span>
+                                                )}
+
+                                            </div>
 
                                         </div>
+
                                     </div>
                                 </div>
-                            </div>
-                        ))}
+                            ))}
+
+                        </div>
+
+                        {/* Footer */}
+                        <div className="p-4 text-center border-t border-white/5 bg-[#101714]/50">
+
+                            <button
+                                onClick={() => fetchNotifications(true)}
+                                disabled={refreshing}
+                                className="inline-flex items-center gap-2 text-emerald-400 hover:text-emerald-300 text-sm font-semibold disabled:opacity-50 transition"
+                            >
+                                <RefreshCw
+                                    size={15}
+                                    className={refreshing ? "animate-spin" : ""}
+                                />
+                                {refreshing ? "Refreshing..." : "Refresh notifications"}
+                            </button>
+
+                        </div>
 
                     </div>
-
-                    {/* Footer */}
-                    <div className="p-3 text-center border-t border-slate-700">
-                        <button
-                            onClick={fetchNotifications}
-                            className="text-blue-400 hover:text-blue-300 text-sm font-medium"
-                        >
-                            Refresh notifications
-                        </button>
-                    </div>
-
-                </div>
+                </>
             )}
+
         </div>
     );
 }
