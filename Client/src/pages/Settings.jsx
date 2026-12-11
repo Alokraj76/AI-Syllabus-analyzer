@@ -3,13 +3,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { auth } from "../services/firebase";
+
 import NotificationSettings from "../components/NotificationSettings";
 import ReminderSettings from "../components/ReminderSettings";
-import {
-    updateUserProfile,
-    changeUserPassword,
-    logoutUser
-} from "../services/authService";1
 
 import {
     User,
@@ -19,8 +15,19 @@ import {
     ArrowLeft,
     LogOut,
     GraduationCap,
-    ShieldCheck
+    ShieldCheck,
+    Settings as SettingsIcon,
+    Bell,
+    Clock,
+    CheckCircle2,
+    AlertCircle
 } from "lucide-react";
+
+import {
+    updateUserProfile,
+    changeUserPassword,
+    logoutUser
+} from "../services/authService";
 
 export default function Settings() {
     const navigate = useNavigate();
@@ -61,11 +68,9 @@ export default function Settings() {
             await refreshProfile();
 
             setMessage("Profile name updated successfully!");
-
         } catch (err) {
             console.error("Profile update error:", err);
             setError(err.message || "Failed to update profile.");
-
         } finally {
             setSavingProfile(false);
         }
@@ -101,7 +106,6 @@ export default function Settings() {
             setConfirmPassword("");
 
             setMessage("Password changed successfully!");
-
         } catch (err) {
             console.error("Password change error:", err);
 
@@ -115,7 +119,6 @@ export default function Settings() {
             } else {
                 setError(err.message || "Failed to change password.");
             }
-
         } finally {
             setChangingPassword(false);
         }
@@ -131,69 +134,103 @@ export default function Settings() {
         }
     };
 
+    const inputClass =
+        "w-full bg-[#101714] border border-white/10 rounded-xl p-3.5 text-white placeholder:text-slate-500 outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10 transition";
+
+    const labelClass =
+        "block text-sm font-medium text-slate-300 mb-2";
+
     return (
-        <div className="min-h-screen bg-slate-950 text-white">
+        <div className="min-h-screen ambient-background text-white">
 
             {/* Header */}
-            <header className="bg-slate-900 border-b border-slate-800 px-6 py-5">
-                <div className="max-w-5xl mx-auto flex justify-between items-center">
+            <header className="border-b border-white/5 bg-[#101714]/70 backdrop-blur-xl px-5 md:px-8 py-5">
+
+                <div className="max-w-6xl mx-auto flex justify-between items-center">
 
                     <div className="flex items-center gap-3">
-                        <GraduationCap
-                            size={32}
-                            className="text-blue-500"
-                        />
+                        <div className="w-11 h-11 rounded-xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center">
+                            <GraduationCap
+                                size={27}
+                                className="text-emerald-400"
+                            />
+                        </div>
 
-                        <h1 className="text-2xl font-bold">
-                            Syllabus<span className="text-blue-500">AI</span>
+                        <h1 className="text-xl md:text-2xl font-bold">
+                            Syllabus<span className="gradient-text">AI</span>
                         </h1>
                     </div>
 
                     <button
                         onClick={() => navigate("/dashboard")}
-                        className="flex items-center gap-2 text-slate-300 hover:text-white transition"
+                        className="flex items-center gap-2 text-slate-400 hover:text-emerald-300 transition text-sm"
                     >
                         <ArrowLeft size={18} />
                         Dashboard
                     </button>
 
                 </div>
+
             </header>
 
-            <main className="max-w-5xl mx-auto p-5 md:p-8">
+            <main className="max-w-6xl mx-auto px-4 md:px-8 py-8 md:py-10">
 
                 {/* Page Heading */}
-                <div className="mb-8">
-                    <h2 className="text-3xl font-bold">
-                        Account Settings
+                <div className="mb-9 animate-fade-in">
+
+                    <div className="flex items-center gap-3 mb-3">
+                        <div className="w-11 h-11 rounded-xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center">
+                            <SettingsIcon
+                                size={23}
+                                className="text-emerald-400"
+                            />
+                        </div>
+
+                        <span className="text-xs font-semibold tracking-[0.2em] uppercase text-emerald-400">
+                            Manage Your Account
+                        </span>
+                    </div>
+
+                    <h2 className="text-3xl md:text-4xl font-bold">
+                        Account <span className="gradient-text">Settings</span>
                     </h2>
 
-                    <p className="text-slate-400 mt-2">
-                        Manage your profile and account security.
+                    <p className="text-slate-400 mt-3 max-w-xl">
+                        Manage your personal information, security,
+                        notifications, and study preferences.
                     </p>
+
                 </div>
 
-                {/* Messages */}
+                {/* Success Message */}
                 {message && (
-                    <div className="bg-green-500/10 border border-green-500/30 text-green-400 p-4 rounded-lg mb-6">
+                    <div className="bg-emerald-400/10 border border-emerald-400/20 text-emerald-300 p-4 rounded-xl mb-6 flex items-center gap-3 animate-fade-in">
+                        <CheckCircle2 size={20} />
                         {message}
                     </div>
                 )}
 
+                {/* Error Message */}
                 {error && (
-                    <div className="bg-red-500/10 border border-red-500/30 text-red-400 p-4 rounded-lg mb-6">
-                        {error}
+                    <div className="bg-red-500/10 border border-red-500/20 text-red-300 p-4 rounded-xl mb-6 flex items-center gap-3 animate-fade-in">
+                        <AlertCircle size={20} />
+                        <span>{error}</span>
                     </div>
                 )}
 
+                {/* Account Forms */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
                     {/* Profile Settings */}
-                    <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                    <section className="glass-panel rounded-3xl p-6 md:p-7 animate-slide-up">
 
-                        <div className="flex items-center gap-3 mb-6">
-                            <div className="bg-blue-500/10 p-3 rounded-xl">
-                                <User size={24} className="text-blue-400" />
+                        <div className="flex items-center gap-4 mb-7">
+
+                            <div className="w-12 h-12 rounded-xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center">
+                                <User
+                                    size={24}
+                                    className="text-emerald-300"
+                                />
                             </div>
 
                             <div>
@@ -201,15 +238,16 @@ export default function Settings() {
                                     Profile Information
                                 </h3>
 
-                                <p className="text-slate-400 text-sm">
+                                <p className="text-slate-400 text-sm mt-1">
                                     Update your personal details.
                                 </p>
                             </div>
+
                         </div>
 
                         <form onSubmit={handleProfileUpdate}>
 
-                            <label className="block text-sm text-slate-300 mb-2">
+                            <label className={labelClass}>
                                 Full Name
                             </label>
 
@@ -218,25 +256,33 @@ export default function Settings() {
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
                                 placeholder="Enter your name"
-                                className="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 outline-none focus:border-blue-500 mb-5"
+                                required
+                                className={`${inputClass} mb-5`}
                             />
 
-                            <label className="block text-sm text-slate-300 mb-2">
+                            <label className={labelClass}>
                                 Email Address
                             </label>
 
-                            <div className="flex items-center gap-3 bg-slate-800 border border-slate-700 rounded-lg p-3 mb-6">
-                                <Mail size={18} className="text-slate-400" />
+                            <div className="flex items-center gap-3 bg-[#101714] border border-white/10 rounded-xl p-3.5 mb-7">
+                                <Mail
+                                    size={19}
+                                    className="text-emerald-400 shrink-0"
+                                />
 
                                 <span className="text-slate-300 text-sm break-all">
                                     {email}
+                                </span>
+
+                                <span className="ml-auto text-xs text-slate-500 shrink-0">
+                                    Verified account
                                 </span>
                             </div>
 
                             <button
                                 type="submit"
                                 disabled={savingProfile}
-                                className="w-full flex justify-center items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 py-3 rounded-lg font-semibold transition"
+                                className="w-full flex justify-center items-center gap-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 py-3.5 rounded-xl font-bold transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/20"
                             >
                                 <Save size={18} />
                                 {savingProfile ? "Saving..." : "Save Profile"}
@@ -246,11 +292,15 @@ export default function Settings() {
                     </section>
 
                     {/* Password Settings */}
-                    <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                    <section className="glass-panel rounded-3xl p-6 md:p-7 animate-slide-up">
 
-                        <div className="flex items-center gap-3 mb-6">
-                            <div className="bg-purple-500/10 p-3 rounded-xl">
-                                <ShieldCheck size={24} className="text-purple-400" />
+                        <div className="flex items-center gap-4 mb-7">
+
+                            <div className="w-12 h-12 rounded-xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center">
+                                <ShieldCheck
+                                    size={24}
+                                    className="text-emerald-300"
+                                />
                             </div>
 
                             <div>
@@ -258,15 +308,16 @@ export default function Settings() {
                                     Account Security
                                 </h3>
 
-                                <p className="text-slate-400 text-sm">
-                                    Change your account password.
+                                <p className="text-slate-400 text-sm mt-1">
+                                    Keep your account secure.
                                 </p>
                             </div>
+
                         </div>
 
                         <form onSubmit={handlePasswordChange}>
 
-                            <label className="block text-sm text-slate-300 mb-2">
+                            <label className={labelClass}>
                                 Current Password
                             </label>
 
@@ -277,10 +328,10 @@ export default function Settings() {
                                 placeholder="Enter current password"
                                 autoComplete="current-password"
                                 required
-                                className="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 outline-none focus:border-purple-500 mb-5"
+                                className={`${inputClass} mb-5`}
                             />
 
-                            <label className="block text-sm text-slate-300 mb-2">
+                            <label className={labelClass}>
                                 New Password
                             </label>
 
@@ -291,10 +342,10 @@ export default function Settings() {
                                 placeholder="Enter new password"
                                 autoComplete="new-password"
                                 required
-                                className="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 outline-none focus:border-purple-500 mb-5"
+                                className={`${inputClass} mb-5`}
                             />
 
-                            <label className="block text-sm text-slate-300 mb-2">
+                            <label className={labelClass}>
                                 Confirm New Password
                             </label>
 
@@ -305,16 +356,18 @@ export default function Settings() {
                                 placeholder="Confirm new password"
                                 autoComplete="new-password"
                                 required
-                                className="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 outline-none focus:border-purple-500 mb-6"
+                                className={`${inputClass} mb-7`}
                             />
 
                             <button
                                 type="submit"
                                 disabled={changingPassword}
-                                className="w-full flex justify-center items-center gap-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 py-3 rounded-lg font-semibold transition"
+                                className="w-full flex justify-center items-center gap-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 py-3.5 rounded-xl font-bold transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/20"
                             >
                                 <Lock size={18} />
-                                {changingPassword ? "Updating..." : "Change Password"}
+                                {changingPassword
+                                    ? "Updating..."
+                                    : "Change Password"}
                             </button>
 
                         </form>
@@ -322,34 +375,98 @@ export default function Settings() {
 
                 </div>
 
-                {/* Browser Notification Settings */}
-                <NotificationSettings />
-                <ReminderSettings />
-                {/* Logout */}
-                <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 mt-6 flex flex-wrap justify-between items-center gap-4">
+                {/* Notification Settings */}
+                <section className="mt-8 animate-slide-up">
 
-                    <div>
-                        <h3 className="font-bold text-lg">
-                            Sign out
-                        </h3>
+                    <div className="flex items-center gap-3 mb-4">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center">
+                            <Bell
+                                size={21}
+                                className="text-emerald-300"
+                            />
+                        </div>
 
-                        <p className="text-slate-400 text-sm mt-1">
-                            Sign out of your SyllabusAI account.
-                        </p>
+                        <div>
+                            <h3 className="text-xl font-bold">
+                                Notification Preferences
+                            </h3>
+
+                            <p className="text-sm text-slate-400">
+                                Manage your browser notifications.
+                            </p>
+                        </div>
                     </div>
 
-                    <button
-                        onClick={handleLogout}
-                        className="flex items-center gap-2 bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white px-5 py-3 rounded-lg transition"
-                    >
-                        <LogOut size={18} />
-                        Logout
-                    </button>
+                    <div className="glass-panel rounded-2xl p-4 md:p-6">
+                        <NotificationSettings />
+                    </div>
+
+                </section>
+
+                {/* Reminder Settings */}
+                <section className="mt-8 animate-slide-up">
+
+                    <div className="flex items-center gap-3 mb-4">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center">
+                            <Clock
+                                size={21}
+                                className="text-emerald-300"
+                            />
+                        </div>
+
+                        <div>
+                            <h3 className="text-xl font-bold">
+                                Study Reminder Settings
+                            </h3>
+
+                            <p className="text-sm text-slate-400">
+                                Customize your study reminder preferences.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="glass-panel rounded-2xl p-4 md:p-6">
+                        <ReminderSettings />
+                    </div>
+
+                </section>
+
+                {/* Logout */}
+                <section className="mt-8 rounded-3xl border border-red-400/15 bg-gradient-to-r from-red-950/20 to-[#18231E] p-6 md:p-7">
+
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5">
+
+                        <div>
+                            <div className="flex items-center gap-3 mb-2">
+                                <LogOut
+                                    size={21}
+                                    className="text-red-400"
+                                />
+
+                                <h3 className="font-bold text-lg">
+                                    Sign Out
+                                </h3>
+                            </div>
+
+                            <p className="text-slate-400 text-sm">
+                                Sign out of your SyllabusAI account on this device.
+                            </p>
+                        </div>
+
+                        <button
+                            onClick={handleLogout}
+                            className="flex items-center justify-center gap-2 bg-red-500/10 border border-red-400/20 text-red-400 hover:bg-red-500 hover:text-white px-6 py-3 rounded-xl transition-all duration-300"
+                        >
+                            <LogOut size={18} />
+                            Logout
+                        </button>
+
+                    </div>
 
                 </section>
 
                 <footer className="text-center text-slate-600 mt-10 text-sm">
-                    © 2026 SyllabusAI | Account Settings
+                    © 2026 SyllabusAI | Built for smarter learning 🌱
                 </footer>
 
             </main>
