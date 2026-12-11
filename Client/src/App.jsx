@@ -19,6 +19,9 @@ import Analytics from "./pages/Analytics";
 import { auth } from "./services/firebase";
 import ProtectedRoute from "./components/ProtectedRoute";
 import MyStudyPlans from "./pages/MyStudyPlans";
+import QuizGenerator from "./pages/QuizGenerator";
+import QuizAttempt from "./pages/QuizAttempt";
+import MyQuizzes from "./pages/MyQuizzes";
 
 function App() {
     
@@ -60,7 +63,30 @@ const getFirebaseToken = async () => {
                         </ProtectedRoute>
                     }
                 />
-
+                <Route
+                    path="/quiz/:id"
+                    element={
+                        <ProtectedRoute>
+                            <QuizAttempt />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/quiz-generator"
+                    element={
+                        <ProtectedRoute>
+                            <QuizGenerator />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/my-quizzes"
+                    element={
+                        <ProtectedRoute>
+                            <MyQuizzes />
+                        </ProtectedRoute>
+                    }
+                />
                 {/* Dashboard */}
                 <Route
                     path="/dashboard"

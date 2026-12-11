@@ -7,6 +7,7 @@ import syllabusRoutes from "./routes/syllabusRoutes.js";
 import studyPlanRoutes from "./routes/studyPlanRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import startReminderScheduler from "./services/reminderScheduler.js";
+import quizRoutes from "./routes/quizRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -21,6 +22,7 @@ app.use("/api/users", authRoutes);
 app.use("/api/syllabi", syllabusRoutes);
 app.use("/api/study-plans", studyPlanRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/quizzes", quizRoutes);
 app.get("/", (req, res) => {
     res.json({
         success: true,

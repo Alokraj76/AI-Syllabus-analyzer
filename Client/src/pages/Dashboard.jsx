@@ -18,7 +18,9 @@ import {
     CheckCircle,
     Sparkles,
     Plus,
-    GraduationCap
+    GraduationCap,
+    Brain,
+    ClipboardList
 } from "lucide-react";
 
 export default function Dashboard() {
@@ -111,6 +113,16 @@ export default function Dashboard() {
             path: "/my-study-plans"
         },
         {
+            name: "AI Quiz Generator",
+            icon: Brain,
+            path: "/quiz-generator"
+        },
+        {
+            name: "My Quizzes",
+            icon: ClipboardList,
+            path: "/my-quizzes"
+        },
+        {
             name: "Analytics",
             icon: BarChart3,
             path: "/analytics"
@@ -188,9 +200,11 @@ export default function Dashboard() {
                             location.pathname === item.path ||
                             (
                                 item.path === "/study-planner" &&
-                                location.pathname.startsWith(
-                                    "/study-planner/"
-                                )
+                                location.pathname.startsWith("/study-planner/")
+                            ) ||
+                            (
+                                item.path === "/quiz-generator" &&
+                                location.pathname.startsWith("/quiz/")
                             );
 
                         return (
