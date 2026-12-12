@@ -6,46 +6,41 @@ import {
     Navigate
 } from "react-router-dom";
 
+import Landing from "./pages/Landing";
 import Login from "./pages/Login";
-import Settings from "./pages/Settings";
 import Register from "./pages/Register";
+
+import Settings from "./pages/Settings";
 import Dashboard from "./pages/Dashboard";
-import Syllabus from "./pages/Syllabus.jsx";
+
+import Syllabus from "./pages/Syllabus";
 import SyllabusDetails from "./pages/SyllabusDetails";
 import MySyllabi from "./pages/MySyllabi";
+
 import StudyPlanner from "./pages/StudyPlanner";
 import StudyPlanDetails from "./pages/StudyPlanDetails";
-import Analytics from "./pages/Analytics";
-import { auth } from "./services/firebase";
-import ProtectedRoute from "./components/ProtectedRoute";
 import MyStudyPlans from "./pages/MyStudyPlans";
+
+import Analytics from "./pages/Analytics";
+
 import QuizGenerator from "./pages/QuizGenerator";
 import QuizAttempt from "./pages/QuizAttempt";
 import MyQuizzes from "./pages/MyQuizzes";
 import QuizAnalytics from "./pages/QuizAnalytics";
 
-function App() {
-    
+import ProtectedRoute from "./components/ProtectedRoute";
 
-const getFirebaseToken = async () => {
-    try {
-        const token = await auth.currentUser.getIdToken();
-        console.log("Firebase ID Token:", token);
-    } catch (error) {
-        console.error("Token error:", error);
-    }
-};
+function App() {
     return (
         <BrowserRouter>
             <Routes>
+
+                {/* Public Landing Page */}
                 <Route
-                    path="/settings"
-                    element={
-                        <ProtectedRoute>
-                            <Settings />
-                        </ProtectedRoute>
-                    }
+                    path="/"
+                    element={<Landing />}
                 />
+
                 {/* Authentication */}
                 <Route
                     path="/login"
@@ -56,46 +51,17 @@ const getFirebaseToken = async () => {
                     path="/register"
                     element={<Register />}
                 />
+
+                {/* Settings */}
                 <Route
-                    path="/my-study-plans"
+                    path="/settings"
                     element={
                         <ProtectedRoute>
-                            <MyStudyPlans />
+                            <Settings />
                         </ProtectedRoute>
                     }
                 />
-                <Route
-                    path="/quiz/:id"
-                    element={
-                        <ProtectedRoute>
-                            <QuizAttempt />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/quiz-generator"
-                    element={
-                        <ProtectedRoute>
-                            <QuizGenerator />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/my-quizzes"
-                    element={
-                        <ProtectedRoute>
-                            <MyQuizzes />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/quiz-analytics"
-                    element={
-                        <ProtectedRoute>
-                            <QuizAnalytics />
-                        </ProtectedRoute>
-                    }
-                />
+
                 {/* Dashboard */}
                 <Route
                     path="/dashboard"
@@ -153,6 +119,15 @@ const getFirebaseToken = async () => {
                     }
                 />
 
+                <Route
+                    path="/my-study-plans"
+                    element={
+                        <ProtectedRoute>
+                            <MyStudyPlans />
+                        </ProtectedRoute>
+                    }
+                />
+
                 {/* Analytics */}
                 <Route
                     path="/analytics"
@@ -163,10 +138,47 @@ const getFirebaseToken = async () => {
                     }
                 />
 
-                {/* Default Route */}
+                {/* Quiz */}
+                <Route
+                    path="/quiz/:id"
+                    element={
+                        <ProtectedRoute>
+                            <QuizAttempt />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/quiz-generator"
+                    element={
+                        <ProtectedRoute>
+                            <QuizGenerator />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/my-quizzes"
+                    element={
+                        <ProtectedRoute>
+                            <MyQuizzes />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/quiz-analytics"
+                    element={
+                        <ProtectedRoute>
+                            <QuizAnalytics />
+                        </ProtectedRoute>
+                    }
+                />
+
+                {/* Unknown URLs */}
                 <Route
                     path="*"
-                    element={<Navigate to="/dashboard" replace />}
+                    element={<Navigate to="/" replace />}
                 />
 
             </Routes>
