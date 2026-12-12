@@ -3,6 +3,22 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { auth } from "../services/firebase";
 
+import {
+    ArrowLeft,
+    BookOpen,
+    ChevronDown,
+    ChevronRight,
+    Clock,
+    Layers,
+    Sparkles,
+    GraduationCap,
+    Brain,
+    CheckCircle2,
+    Loader2,
+    FileText,
+    Target
+} from "lucide-react";
+
 const SyllabusDetails = () => {
     const location = useLocation();
     const navigate = useNavigate();
@@ -14,7 +30,6 @@ const SyllabusDetails = () => {
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-
     const [expandedUnits, setExpandedUnits] = useState([0]);
 
     const breakdown = syllabus?.breakdown;
@@ -76,13 +91,18 @@ const SyllabusDetails = () => {
     // Loading screen
     if (loading) {
         return (
-            <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
-                <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-4 border-indigo-500 border-t-transparent mx-auto mb-4"></div>
-                    <p className="text-slate-400">
-                        Loading your AI breakdown...
-                    </p>
+            <div className="min-h-screen bg-[#101714] text-white flex flex-col items-center justify-center">
+                <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 flex items-center justify-center mb-5">
+                    <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
                 </div>
+
+                <h2 className="font-semibold text-lg">
+                    Preparing Your Learning Roadmap
+                </h2>
+
+                <p className="text-slate-400 text-sm mt-2">
+                    Loading your AI syllabus breakdown...
+                </p>
             </div>
         );
     }
@@ -90,18 +110,22 @@ const SyllabusDetails = () => {
     // Error screen
     if (error) {
         return (
-            <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center gap-5 p-6">
+            <div className="min-h-screen bg-[#101714] text-white flex flex-col items-center justify-center gap-5 p-6">
+                <div className="w-16 h-16 rounded-2xl bg-red-500/10 flex items-center justify-center">
+                    <FileText className="w-8 h-8 text-red-400" />
+                </div>
+
                 <h2 className="text-2xl font-bold">
-                    Unable to load syllabus
+                    Unable to Load Syllabus
                 </h2>
 
-                <p className="text-red-400 text-center">
+                <p className="text-red-300 text-center">
                     {error}
                 </p>
 
                 <button
                     onClick={() => navigate("/my-syllabi")}
-                    className="bg-indigo-600 hover:bg-indigo-700 px-6 py-3 rounded-xl"
+                    className="bg-emerald-500 hover:bg-emerald-400 text-[#07150F] font-bold px-6 py-3 rounded-xl transition"
                 >
                     Back to My Syllabi
                 </button>
@@ -112,18 +136,22 @@ const SyllabusDetails = () => {
     // No breakdown available
     if (!breakdown) {
         return (
-            <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-6">
+            <div className="min-h-screen bg-[#101714] text-white flex flex-col items-center justify-center p-6">
+                <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 flex items-center justify-center mb-5">
+                    <BookOpen className="w-8 h-8 text-emerald-400" />
+                </div>
+
                 <h2 className="text-2xl font-bold mb-3">
-                    Syllabus data not found
+                    Syllabus Data Not Found
                 </h2>
 
-                <p className="text-slate-400 mb-6">
+                <p className="text-slate-400 mb-6 text-center">
                     This syllabus does not have an AI breakdown yet.
                 </p>
 
                 <button
                     onClick={() => navigate("/my-syllabi")}
-                    className="bg-indigo-600 px-6 py-3 rounded-xl hover:bg-indigo-700"
+                    className="bg-emerald-500 hover:bg-emerald-400 text-[#07150F] font-bold px-6 py-3 rounded-xl transition"
                 >
                     Back to My Syllabi
                 </button>
@@ -138,226 +166,349 @@ const SyllabusDetails = () => {
         0
     );
 
+    const totalSubtopics = units.reduce(
+        (total, unit) =>
+            total +
+            (unit.topics || []).reduce(
+                (sum, topic) => sum + (topic.subtopics?.length || 0),
+                0
+            ),
+        0
+    );
+
     const difficultyStyle = {
-        Easy: "bg-green-500/10 text-green-400 border-green-500/20",
-        Medium: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
-        Hard: "bg-red-500/10 text-red-400 border-red-500/20"
+        Easy: "bg-emerald-500/10 text-emerald-400 border-emerald-400/20",
+        Medium: "bg-amber-500/10 text-amber-400 border-amber-400/20",
+        Hard: "bg-red-500/10 text-red-400 border-red-400/20"
+    };
+
+    const allExpanded = expandedUnits.length === units.length;
+
+    const toggleAllUnits = () => {
+        setExpandedUnits(
+            allExpanded ? [] : units.map((_, index) => index)
+        );
     };
 
     return (
-        <div className="min-h-screen bg-slate-950 text-white p-4 md:p-8">
+        <div className="min-h-screen bg-[#101714] text-white px-4 py-6 md:px-8 md:py-10 relative overflow-hidden">
 
-            <div className="max-w-6xl mx-auto">
+            {/* Ambient Background */}
+            <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 blur-[130px] rounded-full pointer-events-none" />
+            <div className="absolute bottom-0 left-0 w-80 h-80 bg-teal-500/5 blur-[120px] rounded-full pointer-events-none" />
 
-                {/* Header */}
+            <div className="max-w-6xl mx-auto relative z-10">
+
+                {/* Back Button */}
                 <button
                     onClick={() => navigate("/my-syllabi")}
-                    className="text-slate-400 hover:text-white mb-8"
+                    className="inline-flex items-center gap-2 text-slate-400 hover:text-emerald-400 transition mb-8"
                 >
-                    ← Back to My Syllabi
+                    <ArrowLeft size={18} />
+                    Back to My Syllabi
                 </button>
 
-                <div className="mb-8">
+                {/* Hero Header */}
+                <div className="glass-panel rounded-3xl border border-emerald-400/10 p-6 md:p-9 mb-8 animate-fade-in">
 
-                    <p className="text-indigo-400 font-medium mb-2">
-                        SYLLABUS AI ANALYSIS
-                    </p>
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
 
-                    <h1 className="text-3xl md:text-4xl font-bold mb-3">
-                        {breakdown.subject || syllabus.title}
-                    </h1>
+                        <div>
+                            <div className="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-400/20 rounded-full px-4 py-2 mb-5">
+                                <Sparkles size={15} className="text-emerald-400" />
+                                <span className="text-xs font-semibold tracking-wider text-emerald-300">
+                                    AI SYLLABUS ANALYSIS
+                                </span>
+                            </div>
 
-                    <p className="text-slate-400">
-                        Your syllabus has been successfully analyzed by AI.
-                    </p>
+                            <h1 className="text-3xl md:text-4xl font-extrabold leading-tight">
+                                {breakdown.subject || syllabus.title}
+                            </h1>
 
+                            <p className="text-slate-400 mt-3 max-w-2xl leading-relaxed">
+                                Your syllabus has been successfully analyzed by AI.
+                                Explore your organized units, topics and subtopics.
+                            </p>
+                        </div>
+
+                        <div className="hidden md:flex w-20 h-20 shrink-0 rounded-3xl bg-emerald-500/10 border border-emerald-400/20 items-center justify-center">
+                            <GraduationCap size={42} className="text-emerald-400" />
+                        </div>
+                    </div>
                 </div>
 
                 {/* Statistics */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
 
-                    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                        <p className="text-slate-400 text-sm">
-                            Total Units
-                        </p>
+                    <div className="glass-panel rounded-2xl p-5 border border-white/5 hover:border-emerald-400/20 transition">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <p className="text-sm text-slate-400">
+                                    Total Units
+                                </p>
+                                <h2 className="text-3xl font-bold mt-2">
+                                    {units.length}
+                                </h2>
+                            </div>
 
-                        <h2 className="text-3xl font-bold mt-2">
-                            {units.length}
-                        </h2>
+                            <div className="w-11 h-11 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+                                <Layers className="text-emerald-400" />
+                            </div>
+                        </div>
                     </div>
 
-                    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                        <p className="text-slate-400 text-sm">
-                            Total Topics
-                        </p>
+                    <div className="glass-panel rounded-2xl p-5 border border-white/5 hover:border-emerald-400/20 transition">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <p className="text-sm text-slate-400">
+                                    Total Topics
+                                </p>
+                                <h2 className="text-3xl font-bold mt-2">
+                                    {totalTopics}
+                                </h2>
+                            </div>
 
-                        <h2 className="text-3xl font-bold mt-2">
-                            {totalTopics}
-                        </h2>
+                            <div className="w-11 h-11 rounded-xl bg-cyan-500/10 flex items-center justify-center">
+                                <BookOpen className="text-cyan-400" />
+                            </div>
+                        </div>
                     </div>
 
-                    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-                        <p className="text-slate-400 text-sm">
-                            Estimated Study Hours
-                        </p>
+                    <div className="glass-panel rounded-2xl p-5 border border-white/5 hover:border-emerald-400/20 transition">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <p className="text-sm text-slate-400">
+                                    Subtopics
+                                </p>
+                                <h2 className="text-3xl font-bold mt-2">
+                                    {totalSubtopics}
+                                </h2>
+                            </div>
 
-                        <h2 className="text-3xl font-bold mt-2">
-                            {breakdown.totalEstimatedHours ?? "N/A"}
-                        </h2>
+                            <div className="w-11 h-11 rounded-xl bg-violet-500/10 flex items-center justify-center">
+                                <Brain className="text-violet-400" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="glass-panel rounded-2xl p-5 border border-white/5 hover:border-emerald-400/20 transition">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <p className="text-sm text-slate-400">
+                                    Study Hours
+                                </p>
+                                <h2 className="text-3xl font-bold mt-2">
+                                    {breakdown.totalEstimatedHours ?? "N/A"}
+                                </h2>
+                            </div>
+
+                            <div className="w-11 h-11 rounded-xl bg-amber-500/10 flex items-center justify-center">
+                                <Clock className="text-amber-400" />
+                            </div>
+                        </div>
                     </div>
 
                 </div>
 
-                {/* Learning Roadmap */}
-                <div className="mb-6">
+                {/* Roadmap Heading */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
 
-                    <h2 className="text-2xl font-bold mb-2">
-                        Your Learning Roadmap
-                    </h2>
+                    <div>
+                        <div className="flex items-center gap-2 mb-2">
+                            <Target className="w-5 h-5 text-emerald-400" />
+                            <h2 className="text-2xl font-bold">
+                                Your Learning Roadmap
+                            </h2>
+                        </div>
 
-                    <p className="text-slate-400">
-                        Explore each unit and its topics.
-                    </p>
+                        <p className="text-slate-400 text-sm">
+                            Explore each unit and its topics.
+                        </p>
+                    </div>
 
+                    <button
+                        onClick={toggleAllUnits}
+                        className="text-sm text-emerald-400 hover:text-emerald-300 font-semibold transition"
+                    >
+                        {allExpanded ? "Collapse All Units" : "Expand All Units"}
+                    </button>
                 </div>
 
                 {/* Units */}
                 <div className="space-y-5">
 
-                    {units.map((unit, index) => (
+                    {units.map((unit, index) => {
+                        const isExpanded = expandedUnits.includes(index);
+                        const topics = unit.topics || [];
 
-                        <div
-                            key={index}
-                            className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden"
-                        >
-
-                            {/* Unit Header */}
-                            <button
-                                onClick={() => toggleUnit(index)}
-                                className="w-full flex items-center justify-between p-6 text-left hover:bg-slate-800/50"
+                        return (
+                            <div
+                                key={index}
+                                className="glass-panel rounded-2xl border border-white/5 overflow-hidden transition-all duration-300 hover:border-emerald-400/20"
                             >
 
-                                <div>
+                                {/* Unit Header */}
+                                <button
+                                    onClick={() => toggleUnit(index)}
+                                    aria-expanded={isExpanded}
+                                    className="w-full flex items-center justify-between gap-4 p-5 md:p-7 text-left hover:bg-emerald-500/[0.03] transition"
+                                >
 
-                                    <p className="text-indigo-400 text-sm mb-1">
-                                        UNIT {index + 1}
-                                    </p>
+                                    <div className="flex items-center gap-4 min-w-0">
 
-                                    <h3 className="text-xl font-semibold">
-                                        {unit.unitName}
-                                    </h3>
-
-                                    <p className="text-slate-400 text-sm mt-2">
-                                        {unit.topics?.length || 0} Topics
-                                    </p>
-
-                                </div>
-
-                                <span className="text-2xl text-slate-400">
-                                    {expandedUnits.includes(index) ? "−" : "+"}
-                                </span>
-
-                            </button>
-
-                            {/* Topics */}
-                            {expandedUnits.includes(index) && (
-
-                                <div className="border-t border-slate-800 p-6 space-y-4">
-
-                                    {unit.topics?.map((topic, topicIndex) => (
-
-                                        <div
-                                            key={topicIndex}
-                                            className="bg-slate-950 border border-slate-800 rounded-xl p-5"
-                                        >
-
-                                            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-
-                                                <h4 className="font-semibold text-lg">
-                                                    {topic.name}
-                                                </h4>
-
-                                                <div className="flex items-center gap-3 flex-wrap">
-
-                                                    <span
-                                                        className={`text-xs px-3 py-1 rounded-full border ${
-                                                            difficultyStyle[topic.difficulty] ||
-                                                            "bg-slate-800 text-slate-300 border-slate-700"
-                                                        }`}
-                                                    >
-                                                        {topic.difficulty || "Not specified"}
-                                                    </span>
-
-                                                    <span className="text-sm text-slate-400">
-                                                        {topic.estimatedHours ?? "N/A"} hours
-                                                    </span>
-
-                                                </div>
-
-                                            </div>
-
-                                            {/* Subtopics */}
-                                            {topic.subtopics?.length > 0 && (
-
-                                                <div className="mt-4">
-
-                                                    <p className="text-sm text-slate-400 mb-3">
-                                                        Subtopics
-                                                    </p>
-
-                                                    <ul className="space-y-2">
-
-                                                        {topic.subtopics.map(
-                                                            (subtopic, subIndex) => (
-
-                                                                <li
-                                                                    key={subIndex}
-                                                                    className="text-sm text-slate-300 flex gap-2"
-                                                                >
-                                                                    <span className="text-indigo-400">
-                                                                        •
-                                                                    </span>
-
-                                                                    {subtopic}
-                                                                </li>
-
-                                                            )
-                                                        )}
-
-                                                    </ul>
-
-                                                </div>
-
-                                            )}
-
+                                        <div className="w-12 h-12 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-400/15 flex items-center justify-center">
+                                            <BookOpen className="w-6 h-6 text-emerald-400" />
                                         </div>
 
-                                    ))}
+                                        <div className="min-w-0">
+                                            <p className="text-emerald-400 text-xs font-bold tracking-widest mb-1">
+                                                UNIT {index + 1}
+                                            </p>
 
-                                </div>
+                                            <h3 className="text-lg md:text-xl font-bold break-words">
+                                                {unit.unitName}
+                                            </h3>
 
-                            )}
+                                            <p className="text-slate-400 text-sm mt-2">
+                                                {topics.length} Topics
+                                            </p>
+                                        </div>
 
-                        </div>
+                                    </div>
 
-                    ))}
+                                    <div className="shrink-0 w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-slate-400">
+                                        {isExpanded
+                                            ? <ChevronDown size={21} className="text-emerald-400" />
+                                            : <ChevronRight size={21} />
+                                        }
+                                    </div>
+
+                                </button>
+
+                                {/* Topics */}
+                                {isExpanded && (
+                                    <div className="border-t border-white/5 p-4 md:p-6 space-y-4 animate-fade-in">
+
+                                        {topics.length === 0 ? (
+                                            <p className="text-slate-400 text-sm">
+                                                No topics available in this unit.
+                                            </p>
+                                        ) : (
+                                            topics.map((topic, topicIndex) => (
+
+                                                <div
+                                                    key={topicIndex}
+                                                    className="bg-[#101714]/80 border border-white/5 rounded-xl p-5 md:p-6 hover:border-emerald-400/15 transition"
+                                                >
+
+                                                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+
+                                                        <div className="flex items-start gap-3">
+                                                            <div className="w-8 h-8 shrink-0 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-sm font-bold">
+                                                                {topicIndex + 1}
+                                                            </div>
+
+                                                            <h4 className="font-semibold text-base md:text-lg leading-relaxed">
+                                                                {topic.name}
+                                                            </h4>
+                                                        </div>
+
+                                                        <div className="flex items-center gap-3 flex-wrap pl-11 md:pl-0">
+
+                                                            <span
+                                                                className={`text-xs px-3 py-1.5 rounded-full border font-medium ${
+                                                                    difficultyStyle[topic.difficulty] ||
+                                                                    "bg-white/5 text-slate-300 border-white/10"
+                                                                }`}
+                                                            >
+                                                                {topic.difficulty || "Not specified"}
+                                                            </span>
+
+                                                            <span className="flex items-center gap-1.5 text-sm text-slate-400">
+                                                                <Clock size={14} />
+                                                                {topic.estimatedHours ?? "N/A"} hours
+                                                            </span>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                    {/* Subtopics */}
+                                                    {topic.subtopics?.length > 0 && (
+                                                        <div className="mt-5 ml-0 md:ml-11">
+
+                                                            <div className="flex items-center gap-2 mb-3">
+                                                                <Sparkles size={14} className="text-emerald-400" />
+
+                                                                <p className="text-sm text-slate-300 font-semibold">
+                                                                    Subtopics
+                                                                </p>
+
+                                                                <span className="text-xs text-slate-500">
+                                                                    ({topic.subtopics.length})
+                                                                </span>
+                                                            </div>
+
+                                                            <ul className="space-y-3">
+                                                                {topic.subtopics.map(
+                                                                    (subtopic, subIndex) => (
+                                                                        <li
+                                                                            key={subIndex}
+                                                                            className="flex items-start gap-3 text-sm text-slate-400 leading-relaxed"
+                                                                        >
+                                                                            <CheckCircle2
+                                                                                size={16}
+                                                                                className="text-emerald-500 mt-0.5 shrink-0"
+                                                                            />
+
+                                                                            {subtopic}
+                                                                        </li>
+                                                                    )
+                                                                )}
+                                                            </ul>
+
+                                                        </div>
+                                                    )}
+
+                                                </div>
+                                            ))
+                                        )}
+
+                                    </div>
+                                )}
+
+                            </div>
+                        );
+                    })}
 
                 </div>
 
                 {/* Footer */}
-                <div className="mt-10 flex justify-center">
+                <div className="mt-10 glass-panel rounded-2xl border border-emerald-400/10 p-6 md:p-8 text-center">
+
+                    <div className="w-12 h-12 mx-auto rounded-xl bg-emerald-500/10 flex items-center justify-center mb-4">
+                        <Sparkles className="w-6 h-6 text-emerald-400" />
+                    </div>
+
+                    <h3 className="text-xl font-bold mb-2">
+                        Ready to Start Learning?
+                    </h3>
+
+                    <p className="text-slate-400 text-sm mb-6">
+                        Your syllabus is organized. Now turn it into a structured study journey.
+                    </p>
 
                     <button
                         onClick={() => navigate("/syllabus")}
-                        className="bg-indigo-600 hover:bg-indigo-700 px-8 py-3 rounded-xl font-medium transition"
+                        className="inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-[#07150F] px-7 py-3 rounded-xl font-bold transition hover:-translate-y-0.5"
                     >
+                        <Sparkles size={18} />
                         Analyze Another Syllabus
                     </button>
 
                 </div>
 
             </div>
-
         </div>
     );
 };
