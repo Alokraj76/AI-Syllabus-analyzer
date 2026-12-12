@@ -31,36 +31,44 @@ export default function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
-    const [loading, setLoading] = useState(false);
+
+    // Separate loading states
+    const [isEmailLoading, setIsEmailLoading] = useState(false);
+    const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+
     const [showPassword, setShowPassword] = useState(false);
 
+    const isLoginLoading = isEmailLoading || isGoogleLoading;
+
+    // Email and password login
     const handleLogin = async (e) => {
         e.preventDefault();
 
         setError("");
-        setLoading(true);
+        setIsEmailLoading(true);
 
         try {
             await loginUser(email, password);
             navigate("/dashboard");
         } catch (err) {
-            setError(err.message);
+            setError(err.message || "Unable to sign in.");
         } finally {
-            setLoading(false);
+            setIsEmailLoading(false);
         }
     };
 
+    // Google login
     const handleGoogleLogin = async () => {
         setError("");
-        setLoading(true);
+        setIsGoogleLoading(true);
 
         try {
             await googleLogin();
             navigate("/dashboard");
         } catch (err) {
-            setError(err.message);
+            setError(err.message || "Google sign-in failed.");
         } finally {
-            setLoading(false);
+            setIsGoogleLoading(false);
         }
     };
 
@@ -288,6 +296,7 @@ export default function Login() {
                                     placeholder="you@example.com"
                                     required
                                     autoComplete="email"
+                                    disabled={isLoginLoading}
                                     className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-[#101714] border border-white/10 text-white placeholder:text-slate-600 outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10 transition"
                                 />
                             </div>
@@ -312,12 +321,14 @@ export default function Login() {
                                     placeholder="Enter your password"
                                     required
                                     autoComplete="current-password"
+                                    disabled={isLoginLoading}
                                     className="w-full pl-12 pr-12 py-3.5 rounded-xl bg-[#101714] border border-white/10 text-white placeholder:text-slate-600 outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10 transition"
                                 />
 
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
+                                    disabled={isLoginLoading}
                                     className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-emerald-400 transition"
                                     aria-label={showPassword ? "Hide password" : "Show password"}
                                 >
@@ -338,13 +349,13 @@ export default function Login() {
                             </div>
                         )}
 
-                        {/* Login Button */}
+                        {/* Email Login Button */}
                         <button
                             type="submit"
-                            disabled={loading}
+                            disabled={isLoginLoading}
                             className="group w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-bold py-3.5 rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/20"
                         >
-                            {loading ? (
+                            {isEmailLoading ? (
                                 <>
                                     <Loader2 size={19} className="animate-spin" />
                                     Signing in...
@@ -373,26 +384,32 @@ export default function Login() {
 
                     {/* Google Login */}
                     <button
+                        type="button"
                         onClick={handleGoogleLogin}
-                        disabled={loading}
-                        className="w-full flex items-center justify-center gap-3 border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] hover:border-emerald-400/30 text-white font-medium py-3.5 rounded-xl transition-all duration-300 disabled:opacity-50"
+                        disabled={isLoginLoading}
+                        className="w-full flex items-center justify-center gap-3 border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] hover:border-emerald-400/30 text-white font-medium py-3.5 rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        {loading ? (
-                            <Loader2 size={19} className="animate-spin" />
+                        {isGoogleLoading ? (
+                            <>
+                                <Loader2 size={19} className="animate-spin" />
+                                Connecting to Google...
+                            </>
                         ) : (
-                            <svg
-                                viewBox="0 0 48 48"
-                                className="w-5 h-5"
-                                aria-hidden="true"
-                            >
-                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" transform="translate(0 4)" />
-                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.94 46.98 31.82 46.98 24.55z" />
-                                <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.55 2.56 10.78l7.97-6.19z" transform="translate(0 4)" />
-                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.91 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" transform="translate(0 -4)" />
-                            </svg>
-                        )}
+                            <>
+                                <svg
+                                    viewBox="0 0 48 48"
+                                    className="w-5 h-5"
+                                    aria-hidden="true"
+                                >
+                                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" transform="translate(0 4)" />
+                                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.94 46.98 31.82 46.98 24.55z" />
+                                    <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.55 2.56 10.78l7.97-6.19z" transform="translate(0 4)" />
+                                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.91 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" transform="translate(0 -4)" />
+                                </svg>
 
-                        Continue with Google
+                                Continue with Google
+                            </>
+                        )}
                     </button>
 
                     {/* Register Link */}
