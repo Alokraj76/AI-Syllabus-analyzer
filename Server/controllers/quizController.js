@@ -5,16 +5,17 @@ import Syllabus from "../models/Syllabus.js";
 import generateQuizQuestions from "../services/quizService.js";
 
 // Generate a new quiz
+
 export const generateQuiz = async (req, res) => {
     try {
         const {
             syllabusId,
             topic = "General",
             difficulty = "Medium",
-            questionCount = 10
+            questionCount = 10,
+            selectedUnitIndex = "all"
         } = req.body;
 
-        // Validate syllabus ID
         if (!mongoose.Types.ObjectId.isValid(syllabusId)) {
             return res.status(400).json({
                 success: false,
@@ -22,7 +23,6 @@ export const generateQuiz = async (req, res) => {
             });
         }
 
-        // Validate question count
         const count = Number(questionCount);
 
         if (!Number.isInteger(count) || count < 5 || count > 20) {
@@ -32,7 +32,6 @@ export const generateQuiz = async (req, res) => {
             });
         }
 
-        // Validate difficulty
         if (!["Easy", "Medium", "Hard"].includes(difficulty)) {
             return res.status(400).json({
                 success: false,
@@ -40,7 +39,6 @@ export const generateQuiz = async (req, res) => {
             });
         }
 
-        // Find syllabus belonging to logged-in user
         const syllabus = await Syllabus.findOne({
             _id: syllabusId,
             userId: req.user.uid,
@@ -54,26 +52,71 @@ export const generateQuiz = async (req, res) => {
             });
         }
 
-        // Generate questions using Gemini
+        const units = syllabus.breakdown?.units || [];
+
+        let syllabusContent;
+        let unitName = "All Units";
+
+        if (selectedUnitIndex === "all") {
+            syllabusContent = syllabus.rawText;
+        } else {
+            const index = Number(selectedUnitIndex);
+
+            if (
+                !Number.isInteger(index) ||
+                index < 0 ||
+                index >= units.length
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid unit selection."
+                });
+            }
+
+            const selectedUnit = units[index];
+
+            if (
+                !selectedUnit ||
+                !Array.isArray(selectedUnit.topics) ||
+                selectedUnit.topics.length === 0
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Selected unit has no analyzed topics."
+                });
+            }
+
+            unitName = selectedUnit.unitName || `Unit ${index + 1}`;
+
+            // Send only the selected unit to Gemini
+            syllabusContent = JSON.stringify(selectedUnit);
+        }
+
+        const cleanTopic = String(topic || "General").trim() || "General";
+
         const questions = await generateQuizQuestions({
-            syllabusText: syllabus.rawText,
-            topic,
+            syllabusText: syllabusContent,
+            topic: cleanTopic,
+            unitName,
             difficulty,
             questionCount: count
         });
 
-        // Save quiz in MongoDB
+        const quizTitle =
+            unitName === "All Units"
+                ? `${syllabus.title} - ${cleanTopic} Quiz`
+                : `${syllabus.title} - ${unitName} - ${cleanTopic} Quiz`;
+
         const quiz = await Quiz.create({
             userId: req.user.uid,
             syllabusId: syllabus._id,
-            title: `${syllabus.title} - ${topic} Quiz`,
-            topic,
+            title: quizTitle,
+            topic: cleanTopic,
             difficulty,
             questions,
             totalQuestions: questions.length
         });
 
-        // Hide correct answers before sending quiz to frontend
         const safeQuestions = quiz.questions.map((question, index) => ({
             _id: question._id,
             question: question.question,
@@ -103,6 +146,7 @@ export const generateQuiz = async (req, res) => {
         });
     }
 };
+
 
 // Get all quizzes of logged-in user
 export const getMyQuizzes = async (req, res) => {

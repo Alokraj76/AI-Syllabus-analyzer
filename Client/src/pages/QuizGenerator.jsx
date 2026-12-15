@@ -10,6 +10,8 @@ const QuizGenerator = () => {
 
     const [syllabi, setSyllabi] = useState([]);
     const [syllabusId, setSyllabusId] = useState("");
+    const [selectedUnitIndex, setSelectedUnitIndex] = useState("all");
+
     const [topic, setTopic] = useState("General");
     const [difficulty, setDifficulty] = useState("Medium");
     const [questionCount, setQuestionCount] = useState(10);
@@ -18,6 +20,7 @@ const QuizGenerator = () => {
     const [generating, setGenerating] = useState(false);
     const [error, setError] = useState("");
 
+    // Fetch analyzed syllabi
     useEffect(() => {
         const fetchSyllabi = async () => {
             try {
@@ -54,8 +57,10 @@ const QuizGenerator = () => {
                 if (analyzed.length > 0) {
                     setSyllabusId(analyzed[0]._id);
                 }
+
             } catch (err) {
                 setError(err.message);
+
             } finally {
                 setLoading(false);
             }
@@ -64,12 +69,34 @@ const QuizGenerator = () => {
         fetchSyllabi();
     }, []);
 
+    // Selected syllabus
+    const selectedSyllabus = syllabi.find(
+        (item) => item._id === syllabusId
+    );
+
+    // Units from uploaded syllabus breakdown
+    const availableUnits =
+        selectedSyllabus?.breakdown?.units || [];
+
+    const selectedUnit =
+        selectedUnitIndex === "all"
+            ? null
+            : availableUnits[Number(selectedUnitIndex)];
+
+    // Generate quiz
     const handleGenerate = async () => {
         try {
             setError("");
 
             if (!syllabusId) {
                 throw new Error("Please select a syllabus.");
+            }
+
+            if (
+                selectedUnitIndex !== "all" &&
+                !selectedUnit
+            ) {
+                throw new Error("Please select a valid unit.");
             }
 
             setGenerating(true);
@@ -94,7 +121,8 @@ const QuizGenerator = () => {
                         syllabusId,
                         topic: topic.trim() || "General",
                         difficulty,
-                        questionCount: Number(questionCount)
+                        questionCount: Number(questionCount),
+                        selectedUnitIndex
                     })
                 }
             );
@@ -108,21 +136,20 @@ const QuizGenerator = () => {
             }
 
             navigate(`/quiz/${data.quiz._id}`);
+
         } catch (err) {
             setError(err.message);
+
         } finally {
             setGenerating(false);
         }
     };
 
-    const selectedSyllabus = syllabi.find(
-        (item) => item._id === syllabusId
-    );
-
     if (loading) {
         return (
             <div className="min-h-screen ambient-background flex flex-col items-center justify-center text-white">
                 <div className="w-12 h-12 border-4 border-emerald-400/20 border-t-emerald-400 rounded-full animate-spin mb-5" />
+
                 <p className="text-emerald-300 animate-pulse font-medium">
                     Loading your learning materials...
                 </p>
@@ -149,6 +176,7 @@ const QuizGenerator = () => {
 
                         <div>
                             <div className="flex items-center gap-3 mb-3">
+
                                 <div className="w-11 h-11 rounded-xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center text-2xl">
                                     🧠
                                 </div>
@@ -181,13 +209,14 @@ const QuizGenerator = () => {
                 {/* Main Layout */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
-                    {/* Form */}
+                    {/* Quiz Configuration */}
                     <div className="lg:col-span-2 glass-panel rounded-3xl p-6 md:p-8 animate-slide-up">
 
                         <div className="mb-7">
                             <h2 className="text-xl font-bold">
                                 Configure Your Quiz
                             </h2>
+
                             <p className="text-sm text-slate-400 mt-1">
                                 Customize your practice session.
                             </p>
@@ -195,7 +224,7 @@ const QuizGenerator = () => {
 
                         <div className="space-y-7">
 
-                            {/* Syllabus */}
+                            {/* Syllabus Selection */}
                             <div>
                                 <label className="block text-sm font-semibold mb-3">
                                     Select Your Syllabus
@@ -203,7 +232,11 @@ const QuizGenerator = () => {
 
                                 <select
                                     value={syllabusId}
-                                    onChange={(e) => setSyllabusId(e.target.value)}
+                                    onChange={(e) => {
+                                        setSyllabusId(e.target.value);
+                                        setSelectedUnitIndex("all");
+                                        setError("");
+                                    }}
                                     className="w-full bg-[#101714] border border-white/10 rounded-xl p-4 text-white outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10 transition"
                                 >
                                     <option value="">
@@ -211,7 +244,10 @@ const QuizGenerator = () => {
                                     </option>
 
                                     {syllabi.map((item) => (
-                                        <option key={item._id} value={item._id}>
+                                        <option
+                                            key={item._id}
+                                            value={item._id}
+                                        >
                                             {item.breakdown?.subject || item.title}
                                         </option>
                                     ))}
@@ -219,6 +255,7 @@ const QuizGenerator = () => {
 
                                 {syllabi.length === 0 && (
                                     <div className="mt-3 bg-amber-400/10 border border-amber-400/20 rounded-xl p-4">
+
                                         <p className="text-amber-300 text-sm">
                                             No analyzed syllabi found. Analyze a syllabus first to generate a quiz.
                                         </p>
@@ -229,15 +266,89 @@ const QuizGenerator = () => {
                                         >
                                             Upload Syllabus →
                                         </button>
+
                                     </div>
                                 )}
 
                                 {selectedSyllabus && (
                                     <p className="text-xs text-emerald-400 mt-2">
-                                        ✓ {selectedSyllabus.breakdown?.units?.length || 0} units available
+                                        ✓ {availableUnits.length} units available
                                     </p>
                                 )}
                             </div>
+
+                            {/* Unit Selection */}
+                            {selectedSyllabus && availableUnits.length > 0 && (
+                                <div>
+                                    <label className="block text-sm font-semibold mb-3">
+                                        Select Unit
+                                    </label>
+
+                                    <select
+                                        value={selectedUnitIndex}
+                                        onChange={(e) => {
+                                            setSelectedUnitIndex(e.target.value);
+                                            setError("");
+                                        }}
+                                        className="w-full bg-[#101714] border border-white/10 rounded-xl p-4 text-white outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/10 transition"
+                                    >
+                                        <option value="all">
+                                            All Units — Complete Syllabus
+                                        </option>
+
+                                        {availableUnits.map((unit, index) => (
+                                            <option
+                                                key={index}
+                                                value={index}
+                                            >
+                                                {unit.unitName || `Unit ${index + 1}`}
+                                            </option>
+                                        ))}
+                                    </select>
+
+                                    {/* Selected Unit Preview */}
+                                    <div className="mt-3 rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4">
+
+                                        <p className="text-xs text-emerald-400 font-semibold mb-2">
+                                            QUIZ CONTENT
+                                        </p>
+
+                                        <p className="text-sm text-white font-medium">
+                                            {selectedUnit
+                                                ? selectedUnit.unitName || `Unit ${Number(selectedUnitIndex) + 1}`
+                                                : "Complete Syllabus"}
+                                        </p>
+
+                                        {selectedUnit?.topics && (
+                                            <div className="mt-3">
+
+                                                <p className="text-xs text-slate-400 mb-2">
+                                                    Topics included:
+                                                </p>
+
+                                                <div className="flex flex-wrap gap-2">
+                                                    {selectedUnit.topics.map((item, index) => (
+                                                        <span
+                                                            key={index}
+                                                            className="text-xs px-2 py-1 rounded-lg bg-emerald-400/10 text-emerald-300 border border-emerald-400/10"
+                                                        >
+                                                            {item.name}
+                                                        </span>
+                                                    ))}
+                                                </div>
+
+                                            </div>
+                                        )}
+
+                                        {!selectedUnit && (
+                                            <p className="text-xs text-slate-400 mt-1">
+                                                Questions can cover all units in your uploaded syllabus.
+                                            </p>
+                                        )}
+
+                                    </div>
+                                </div>
+                            )}
 
                             {/* Topic */}
                             <div>
@@ -339,10 +450,14 @@ const QuizGenerator = () => {
                                 </div>
                             )}
 
-                            {/* Generate */}
+                            {/* Generate Button */}
                             <button
                                 onClick={handleGenerate}
-                                disabled={generating || syllabi.length === 0}
+                                disabled={
+                                    generating ||
+                                    syllabi.length === 0 ||
+                                    !syllabusId
+                                }
                                 className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-bold rounded-xl p-4 transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/20 flex items-center justify-center gap-3"
                             >
                                 {generating ? (
@@ -376,6 +491,7 @@ const QuizGenerator = () => {
 
                             <div className="space-y-5">
 
+                                {/* Questions */}
                                 <div className="flex justify-between items-center">
                                     <div>
                                         <p className="text-sm text-slate-400">
@@ -393,6 +509,7 @@ const QuizGenerator = () => {
 
                                 <div className="h-px bg-white/5" />
 
+                                {/* Difficulty */}
                                 <div className="flex justify-between items-center">
                                     <div>
                                         <p className="text-sm text-slate-400">
@@ -410,6 +527,7 @@ const QuizGenerator = () => {
 
                                 <div className="h-px bg-white/5" />
 
+                                {/* Generation */}
                                 <div className="flex justify-between items-center">
                                     <div>
                                         <p className="text-sm text-slate-400">
@@ -427,6 +545,7 @@ const QuizGenerator = () => {
 
                                 <div className="h-px bg-white/5" />
 
+                                {/* Selected Syllabus */}
                                 <div>
                                     <p className="text-sm text-slate-400 mb-2">
                                         Selected Syllabus
@@ -438,6 +557,35 @@ const QuizGenerator = () => {
                                             "Not selected"}
                                     </p>
                                 </div>
+
+                                <div className="h-px bg-white/5" />
+
+                                {/* Selected Unit */}
+                                <div>
+                                    <p className="text-sm text-slate-400 mb-2">
+                                        Selected Unit
+                                    </p>
+
+                                    <p className="text-sm font-semibold text-emerald-300 break-words">
+                                        {selectedUnit
+                                            ? selectedUnit.unitName || `Unit ${Number(selectedUnitIndex) + 1}`
+                                            : selectedSyllabus
+                                                ? "All Units"
+                                                : "Not selected"}
+                                    </p>
+                                </div>
+
+                                {selectedUnit && (
+                                    <div>
+                                        <p className="text-sm text-slate-400 mb-2">
+                                            Topics in Unit
+                                        </p>
+
+                                        <p className="text-sm text-white">
+                                            {selectedUnit.topics?.length || 0} topics
+                                        </p>
+                                    </div>
+                                )}
 
                             </div>
                         </div>
